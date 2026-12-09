@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://splendor.local/schemas/tool-request.schema.json",
+  "title": "Splendor mutating tool request",
+  "description": "Common envelope for version-aware, idempotent scene mutations. Operation-specific tools extend this contract with typed parameters.",
+  "type": "object",
+  "required": ["protocol_version", "request_id", "branch_id", "expected_scene_version", "operation", "parameters"],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "branch_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expected_scene_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "operation": {
+      "type": "object",
+      "required": ["operation_id"],
+      "properties": {
+        "operation_id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}
