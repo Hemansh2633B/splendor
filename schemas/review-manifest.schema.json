@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://splendor.local/schemas/review-manifest.schema.json",
+  "title": "Splendor review bundle manifest",
+  "type": "object",
+  "required": ["manifest_version", "asset_id", "scene_id", "scene_version", "units", "coordinates", "files", "parts"],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scene_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "units": {
+      "type": "object",
+      "required": ["length", "angle"],
+      "properties": {
+        "length": {"type": "string"},
+        "angle": {"type": "string"},
+        "mass": {"type": "string"},
+        "time": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "coordinates": {
+      "type": "object",
+      "required": ["handedness", "up_axis"],
+      "properties": {
+        "handedness": {"enum": ["right", "left"]},
+        "up_axis": {"enum": ["+X", "-X", "+Y", "-Y", "+Z", "-Z"]},
+        "forward_axis": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "path", "media_type", "sha256", "size_bytes"],
+        "properties": {
+          "role": {"enum": ["model", "thumbnail", "report", "contact_sheet", "other"]},
+          "path": {"type": "string"},
+          "media_type": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+          "size_bytes": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity_id", "name"],
+        "properties": {
+          "entity_id": {"type": "string"},
+          "name": {"type": "string"},
+          "parent_id": {"type": ["string", "null"]},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "bounds": {"type": "object"},
+          "material_ids": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "validation_summary": {
+      "type": "object",
+      "properties": {
+        "pass": {"type": "integer", "minimum": 0},
+        "warn": {"type": "integer", "minimum": 0},
+        "fail": {"type": "integer", "minimum": 0},
+        "not_run": {"type": "integer", "minimum": 0},
+        "inconclusive": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
