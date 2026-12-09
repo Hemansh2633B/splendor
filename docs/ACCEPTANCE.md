@@ -18,6 +18,9 @@ from a successful Linux CI run.
   Restored them under `build_support`, with paths and checksums updated, so source
   snapshot exclusions cannot silently omit them. Stale incremental caches had
   concealed the defect.
+- Fixed a tracked-source archive failure: glam’s upstream ignore rule omitted its
+  Cargo checksum. Force-tracked the checksum and added `scripts/check-vendor.py`
+  to audit every vendor checksum, source hash and Git inclusion in CI.
 - Fixed strict Clippy findings without disabling workspace warnings.
 - Independent STEP import exposed boundary-only FACE records: syntactically valid
   but zero recovered geometry. Added explicit supporting planes / FACE_SURFACE;
@@ -42,6 +45,7 @@ npm --prefix viewer run typecheck
 npm --prefix viewer run build
 ```
 
+`git archive` source compilation also passes after restoring the omitted checksum.
 All pass locally (19 Rust tests and 4 viewer tests). Nonfatal Cargo manifest
 unused-dependency warnings remain. Sandbox-only setup: toolchain installed under
 `/tmp/rust199`; `RUSTFLAGS='-C link-arg=-fuse-ld=bfd'` selects the available linker.

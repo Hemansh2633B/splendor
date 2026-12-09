@@ -8,6 +8,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.99.0
         with:
           components: rustfmt, clippy
+      - run: python3 scripts/check-vendor.py
       - run: cargo fmt --all -- --check
       - if: ${{ !cancelled() }}
         run: cargo check --workspace --offline
