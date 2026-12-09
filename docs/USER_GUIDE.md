@@ -5,6 +5,20 @@ capability described in the product specifications. Author models through Rust,
 CLI, or an MCP agent; use the browser to review them, not to draw or edit solids.
 See [implementation limitations](IMPLEMENTATION.md) before engineering use.
 
+## Contents
+
+1. [Install and build](#1-install-and-build)
+2. [Create the example enclosure](#2-create-the-example-enclosure)
+3. [Review in the browser](#3-review-in-the-browser)
+4. [Inspect and export through the CLI](#4-inspect-and-export-through-the-cli)
+5. [Make a version-aware change](#5-make-a-version-aware-change)
+6. [Connect an MCP agent](#6-connect-an-mcp-agent)
+7. [Configuration and saved work](#7-configuration-and-saved-work)
+8. [Troubleshooting and safety](#8-troubleshooting-and-safety)
+
+For the supported format profiles, see [Output formats](FILE_FORMATS.md).
+For a shorter first run, see the [README quick start](../README.md#quick-start).
+
 ## 1. Install and build
 
 From the repository root, you need:
