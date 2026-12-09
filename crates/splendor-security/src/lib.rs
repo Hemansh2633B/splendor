@@ -42,7 +42,11 @@ impl Default for ResourceLimits {
 }
 
 impl ResourceLimits {
-    pub fn check_mesh_budget(&self, vertices: usize, triangles: usize) -> Result<(), SplendorError> {
+    pub fn check_mesh_budget(
+        &self,
+        vertices: usize,
+        triangles: usize,
+    ) -> Result<(), SplendorError> {
         if vertices > self.max_vertices_per_entity {
             return Err(SplendorError::new(
                 ErrorCode::ResourceLimitExceeded,
@@ -187,7 +191,10 @@ pub fn resolve_confined_path(root: &Path, relative: &Path) -> Result<PathBuf, Sp
     }
 
     let canon_root = root.canonicalize().map_err(|e| {
-        SplendorError::storage(format!("Artifact root '{}' inaccessible: {e}", root.display()))
+        SplendorError::storage(format!(
+            "Artifact root '{}' inaccessible: {e}",
+            root.display()
+        ))
     })?;
     let candidate = canon_root.join(&normalized);
 

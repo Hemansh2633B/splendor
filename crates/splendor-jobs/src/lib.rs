@@ -63,7 +63,9 @@ impl JobScheduler {
     where
         F: FnOnce(CancellationFlag) -> Result<serde_json::Value, SplendorError> + Send + 'static,
     {
-        let runtime = tokio::runtime::Handle::try_current().map_err(|_| SplendorError::invalid_argument("Job submission requires an active Tokio runtime"))?;
+        let runtime = tokio::runtime::Handle::try_current().map_err(|_| {
+            SplendorError::invalid_argument("Job submission requires an active Tokio runtime")
+        })?;
         let job_id = new_id("job");
         let now = Utc::now();
         let initial = JobRecord {
@@ -121,7 +123,10 @@ impl JobScheduler {
 
             let started = Instant::now();
             let worker_flag = flag.clone();
-            let join_handle = tokio::task::spawn_blocking(move || { let _permit = permit; worker(worker_flag) });
+            let join_handle = tokio::task::spawn_blocking(move || {
+                let _permit = permit;
+                worker(worker_flag)
+            });
 
             match tokio::time::timeout(Duration::from_millis(timeout_ms), join_handle).await {
                 Err(_) => {

@@ -22,9 +22,7 @@ use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use splendor_core::{
-    sha256_hex, BoundingBox3D, CoordinateConvention, SplendorError, UnitSystem,
-};
+use splendor_core::{sha256_hex, BoundingBox3D, CoordinateConvention, SplendorError, UnitSystem};
 use splendor_export::ExportArtifactMetadata;
 use splendor_kernel::GeometryHandle;
 use splendor_qa::{QaReport, ValidationSummary};
@@ -496,7 +494,10 @@ impl SplendorStore {
         Ok(())
     }
 
-    pub fn load_geometry(&self, resource_id: &str) -> Result<Option<GeometryHandle>, SplendorError> {
+    pub fn load_geometry(
+        &self,
+        resource_id: &str,
+    ) -> Result<Option<GeometryHandle>, SplendorError> {
         let hash_opt: Option<String> = {
             let conn = self.conn.lock().unwrap();
             conn.query_row(
@@ -513,13 +514,19 @@ impl SplendorStore {
         let rel = PathBuf::from("blobs").join(format!("{hash}.json"));
         let blob_path = resolve_confined_path(&self.root_dir, &rel)?;
         let bytes = fs::read(&blob_path).map_err(|e| {
-            SplendorError::storage(format!("Missing geometry blob '{}': {e}", blob_path.display()))
+            SplendorError::storage(format!(
+                "Missing geometry blob '{}': {e}",
+                blob_path.display()
+            ))
         })?;
         let mut handle: GeometryHandle = serde_json::from_slice(&bytes)
             .map_err(|e| SplendorError::storage(format!("Corrupt geometry blob: {e}")))?;
-        let payload = serde_json::to_vec(&handle.payload).map_err(|e| SplendorError::storage(e.to_string()))?;
+        let payload = serde_json::to_vec(&handle.payload)
+            .map_err(|e| SplendorError::storage(e.to_string()))?;
         if sha256_hex(&payload) != hash || handle.content_hash != hash {
-            return Err(SplendorError::storage("Geometry blob failed SHA-256 integrity verification"));
+            return Err(SplendorError::storage(
+                "Geometry blob failed SHA-256 integrity verification",
+            ));
         }
         handle.resource_id = resource_id.to_string();
         Ok(Some(handle))
@@ -664,11 +671,7 @@ impl SplendorStore {
         serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))
     }
 
-    pub fn get_branch(
-        &self,
-        scene_id: &str,
-        branch_id: &str,
-    ) -> Result<BranchInfo, SplendorError> {
+    pub fn get_branch(&self, scene_id: &str, branch_id: &str) -> Result<BranchInfo, SplendorError> {
         let conn = self.conn.lock().unwrap();
         let row = conn
             .query_row(
@@ -765,7 +768,10 @@ impl SplendorStore {
         let Some(head) = actual_head else {
             return Err(SplendorError::new(
                 splendor_core::ErrorCode::BranchNotFound,
-                format!("Branch '{branch_id}' does not exist in scene '{}'.", new_doc.scene_id),
+                format!(
+                    "Branch '{branch_id}' does not exist in scene '{}'.",
+                    new_doc.scene_id
+                ),
             ));
         };
 
@@ -1147,7 +1153,9 @@ impl SplendorStore {
                 .map_err(|e| SplendorError::storage(e.to_string()))?;
             for r in rows {
                 let s = r.map_err(|e| SplendorError::storage(e.to_string()))?;
-                out.push(serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?);
+                out.push(
+                    serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?,
+                );
             }
         } else {
             let mut stmt = conn
@@ -1158,7 +1166,9 @@ impl SplendorStore {
                 .map_err(|e| SplendorError::storage(e.to_string()))?;
             for r in rows {
                 let s = r.map_err(|e| SplendorError::storage(e.to_string()))?;
-                out.push(serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?);
+                out.push(
+                    serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?,
+                );
             }
         }
         Ok(out)
@@ -1220,8 +1230,8 @@ impl SplendorStore {
             .map_err(|e| SplendorError::storage(e.to_string()))?;
         write_atomic(&bundle_dir.join("manifest.json"), &manifest_bytes)?;
 
-        let manifest_str = String::from_utf8(manifest_bytes)
-            .map_err(|e| SplendorError::storage(e.to_string()))?;
+        let manifest_str =
+            String::from_utf8(manifest_bytes).map_err(|e| SplendorError::storage(e.to_string()))?;
         let conn = self.conn.lock().unwrap();
         conn.execute(
             "INSERT OR REPLACE INTO review_bundles (asset_id, scene_id, scene_version, created_at, manifest_json)
@@ -1400,7 +1410,9 @@ impl SplendorStore {
     ) -> Result<Vec<ReviewApprovalRecord>, SplendorError> {
         let conn = self.conn.lock().unwrap();
         let mut stmt = conn
-            .prepare("SELECT approval_json FROM approvals WHERE asset_id = ?1 ORDER BY created_at DESC")
+            .prepare(
+                "SELECT approval_json FROM approvals WHERE asset_id = ?1 ORDER BY created_at DESC",
+            )
             .map_err(|e| SplendorError::storage(e.to_string()))?;
         let rows = stmt
             .query_map(params![asset_id], |r| r.get::<_, String>(0))
@@ -1516,7 +1528,9 @@ impl SplendorStore {
                 .map_err(|e| SplendorError::storage(e.to_string()))?;
             for r in rows {
                 let s = r.map_err(|e| SplendorError::storage(e.to_string()))?;
-                out.push(serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?);
+                out.push(
+                    serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?,
+                );
             }
         } else {
             let mut stmt = conn
@@ -1527,7 +1541,9 @@ impl SplendorStore {
                 .map_err(|e| SplendorError::storage(e.to_string()))?;
             for r in rows {
                 let s = r.map_err(|e| SplendorError::storage(e.to_string()))?;
-                out.push(serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?);
+                out.push(
+                    serde_json::from_str(&s).map_err(|e| SplendorError::storage(e.to_string()))?,
+                );
             }
         }
         Ok(out)
@@ -1600,8 +1616,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), SplendorError> {
         if ty.is_dir() {
             copy_dir_recursive(&entry.path(), &dest_path)?;
         } else if ty.is_file() {
-            fs::copy(entry.path(), dest_path)
-                .map_err(|e| SplendorError::storage(e.to_string()))?;
+            fs::copy(entry.path(), dest_path).map_err(|e| SplendorError::storage(e.to_string()))?;
         }
     }
     Ok(())

@@ -193,9 +193,12 @@ fn refine_primitive_segments(spec: &PrimitiveSpec, chord_tol: f64) -> PrimitiveS
         } => PrimitiveSpec::Torus {
             major_radius,
             minor_radius,
-            major_segments: major_segments
-                .max(segments_for_chord_tolerance(major_radius + minor_radius, chord_tol)),
-            minor_segments: minor_segments.max(segments_for_chord_tolerance(minor_radius, chord_tol)),
+            major_segments: major_segments.max(segments_for_chord_tolerance(
+                major_radius + minor_radius,
+                chord_tol,
+            )),
+            minor_segments: minor_segments
+                .max(segments_for_chord_tolerance(minor_radius, chord_tol)),
         },
         PrimitiveSpec::Capsule {
             radius,
@@ -233,28 +236,28 @@ fn collect_analytic_faces(
             }
             match spec {
                 CadFeatureSpec::Extrude {
-                    profile, height, ..
+                    profile: splendor_kernel::Profile2D::Circle { radius, center, .. },
+                    height,
+                    ..
                 } => {
-                    if let splendor_kernel::Profile2D::Circle { radius, center, .. } = profile {
-                        let axis = norm_vec(tf.transform_vector([0.0, 0.0, 1.0]));
-                        let orig = tf.transform_point([center[0], center[1], 0.0]);
-                        let scale_xy = 0.5 * (tf.scale[0].abs() + tf.scale[1].abs());
-                        let diam = 2.0 * radius * scale_xy;
-                        out.push(TopologicalFaceDescriptor {
-                            persistent_id: format!("face.extrude_{}.cylindrical", out.len()),
-                            surface_kind: AnalyticSurfaceKind::Cylinder,
-                            direction: axis,
-                            origin: orig,
-                            diameter: Some(diam),
-                            is_internal_cavity_or_hole: subtracted_context,
-                            area: std::f64::consts::PI * diam * height * tf.scale[2].abs(),
-                            tags: if subtracted_context {
-                                vec!["hole".into(), "cylindrical".into()]
-                            } else {
-                                vec!["extrude".into(), "cylindrical".into()]
-                            },
-                        });
-                    }
+                    let axis = norm_vec(tf.transform_vector([0.0, 0.0, 1.0]));
+                    let orig = tf.transform_point([center[0], center[1], 0.0]);
+                    let scale_xy = 0.5 * (tf.scale[0].abs() + tf.scale[1].abs());
+                    let diam = 2.0 * radius * scale_xy;
+                    out.push(TopologicalFaceDescriptor {
+                        persistent_id: format!("face.extrude_{}.cylindrical", out.len()),
+                        surface_kind: AnalyticSurfaceKind::Cylinder,
+                        direction: axis,
+                        origin: orig,
+                        diameter: Some(diam),
+                        is_internal_cavity_or_hole: subtracted_context,
+                        area: std::f64::consts::PI * diam * height * tf.scale[2].abs(),
+                        tags: if subtracted_context {
+                            vec!["hole".into(), "cylindrical".into()]
+                        } else {
+                            vec!["extrude".into(), "cylindrical".into()]
+                        },
+                    });
                 }
                 CadFeatureSpec::Shell { wall_thickness, .. } => {
                     out.push(TopologicalFaceDescriptor {
@@ -463,7 +466,11 @@ fn append_primitive_faces(
                 origin: tf.transform_point([0.0, 0.0, 0.0]),
                 diameter: Some(2.0 * major_radius * tf.scale[0].abs()),
                 is_internal_cavity_or_hole: is_hole,
-                area: 4.0 * std::f64::consts::PI * std::f64::consts::PI * major_radius * minor_radius,
+                area: 4.0
+                    * std::f64::consts::PI
+                    * std::f64::consts::PI
+                    * major_radius
+                    * minor_radius,
                 tags: vec!["toroidal".into()],
             });
         }
@@ -572,11 +579,17 @@ impl GeometryKernel for AnalyticBrepKernel {
             }
         };
         let next_node = match solid {
-            BrepNode::Primitive { spec, transform: t0 } => BrepNode::Primitive {
+            BrepNode::Primitive {
+                spec,
+                transform: t0,
+            } => BrepNode::Primitive {
                 spec,
                 transform: transform.compose(&t0),
             },
-            BrepNode::Transformed { inner, transform: t0 } => BrepNode::Transformed {
+            BrepNode::Transformed {
+                inner,
+                transform: t0,
+            } => BrepNode::Transformed {
                 inner,
                 transform: transform.compose(&t0),
             },

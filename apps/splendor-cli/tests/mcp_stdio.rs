@@ -1,23 +1,75 @@
 #[allow(dead_code)]
-#[path = "../../../crates/splendor-operations/examples/enclosure.rs"] mod recipe;
-use std::{io::{BufRead,BufReader,Write},process::{Command,Stdio},sync::mpsc,time::Duration};
-use serde_json::{json,Value};
+#[path = "../../../crates/splendor-operations/examples/enclosure.rs"]
+mod recipe;
+use serde_json::{json, Value};
+use std::{
+    io::{BufRead, BufReader, Write},
+    process::{Command, Stdio},
+    sync::mpsc,
+    time::Duration,
+};
 #[test]
 fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
-    let dir=tempfile::tempdir().unwrap();let engine=splendor_operations::Engine::open(dir.path()).unwrap();
-    let manifest=recipe::build(&engine);let asset=manifest["asset_id"].as_str().unwrap();let version=manifest["scene_version"].as_str().unwrap();
-    let annotation=json!({"annotation_id":"ann_mcp_target","asset_id":asset,"scene_version":version,"created_at":"2026-12-09T00:00:00Z","position":{"value":[0,0,33],"unit":"mm","frame":"world"},"entity_id":"removable_lid","text":"Increase lid clearance","status":"open"});
-    assert!(engine.invoke("viewer.annotation.create",json!({"annotation":annotation})).error.is_none());drop(engine);
-    let mut child=Command::new(env!("CARGO_BIN_EXE_splendor-cli")).arg("mcp").env("SPLENDOR_DATA_DIR",dir.path()).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit()).spawn().unwrap();
-    let mut stdin=child.stdin.take().unwrap();let stdout=child.stdout.take().unwrap();let (tx,rx)=mpsc::channel();
-    std::thread::spawn(move||{for line in BufReader::new(stdout).lines(){if tx.send(line.unwrap()).is_err(){break}}});
-    let mut send=|v:Value|{writeln!(stdin,"{v}").unwrap();stdin.flush().unwrap();};
-    let recv=||->Value {let line=rx.recv_timeout(Duration::from_secs(15)).expect("MCP response timeout");serde_json::from_str(&line).expect("stdout must contain JSON-RPC only")};
-    send(json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"splendor-test","version":"1"}}}));let init=recv();assert!(init["result"]["capabilities"]["tools"].is_object());
+    let dir = tempfile::tempdir().unwrap();
+    let engine = splendor_operations::Engine::open(dir.path()).unwrap();
+    let manifest = recipe::build(&engine);
+    let asset = manifest["asset_id"].as_str().unwrap();
+    let version = manifest["scene_version"].as_str().unwrap();
+    let annotation = json!({"annotation_id":"ann_mcp_target","asset_id":asset,"scene_version":version,"created_at":"2026-12-09T00:00:00Z","position":{"value":[0,0,33],"unit":"mm","frame":"world"},"entity_id":"removable_lid","text":"Increase lid clearance","status":"open"});
+    assert!(engine
+        .invoke("viewer.annotation.create", json!({"annotation":annotation}))
+        .error
+        .is_none());
+    drop(engine);
+    let mut child = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
+        .arg("mcp")
+        .env("SPLENDOR_DATA_DIR", dir.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let stdout = child.stdout.take().unwrap();
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(stdout).lines() {
+            if tx.send(line.unwrap()).is_err() {
+                break;
+            }
+        }
+    });
+    let mut send = |v: Value| {
+        writeln!(stdin, "{v}").unwrap();
+        stdin.flush().unwrap();
+    };
+    let recv = || -> Value {
+        let line = rx
+            .recv_timeout(Duration::from_secs(15))
+            .expect("MCP response timeout");
+        serde_json::from_str(&line).expect("stdout must contain JSON-RPC only")
+    };
+    send(
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"splendor-test","version":"1"}}}),
+    );
+    let init = recv();
+    assert!(init["result"]["capabilities"]["tools"].is_object());
     send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
-    send(json!({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}));let list=recv();assert!(list["result"]["tools"].as_array().unwrap().iter().any(|t|t["name"]=="viewer.annotation.list"));
-    send(json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"viewer.annotation.list","arguments":{"asset_id":asset}}}));let result=recv();
-    let envelope:Value=serde_json::from_str(result["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!(envelope["data"][0]["entity_id"],"removable_lid");assert_eq!(envelope["data"][0]["scene_version"],version);
-    child.kill().unwrap();child.wait().unwrap();
+    send(json!({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}));
+    let list = recv();
+    assert!(list["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|t| t["name"] == "viewer.annotation.list"));
+    send(
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"viewer.annotation.list","arguments":{"asset_id":asset}}}),
+    );
+    let result = recv();
+    let envelope: Value =
+        serde_json::from_str(result["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(envelope["data"][0]["entity_id"], "removable_lid");
+    assert_eq!(envelope["data"][0]["scene_version"], version);
+    child.kill().unwrap();
+    child.wait().unwrap();
 }

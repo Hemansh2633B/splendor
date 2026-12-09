@@ -5,6 +5,7 @@
 //!   PBR materials (`pbrMetallicRoughness`), sharp CAD normals, UVs, transforms, and Splendor scene metadata.
 //! - **STL (Binary)**: Triangle mesh fabrication export.
 //! - **OBJ**: Interchange mesh export with named object groups (`o <entity_id>`).
+//!
 //! STEP faceted solids, IGES triangle polylines, ASCII FBX/USDA, and 3MF Core mesh subsets.
 //!
 //! Analytic CAD exchange and USDZ/binary USD are not implemented; conversion losses are explicit.
@@ -81,7 +82,14 @@ impl ExportFormat {
     pub fn is_supported(self) -> bool {
         matches!(
             self,
-            Self::Glb | Self::Stl | Self::Obj | Self::Step | Self::Iges | Self::Fbx | Self::Usd | Self::ThreeMf
+            Self::Glb
+                | Self::Stl
+                | Self::Obj
+                | Self::Step
+                | Self::Iges
+                | Self::Fbx
+                | Self::Usd
+                | Self::ThreeMf
         )
     }
 }
@@ -147,10 +155,23 @@ pub fn serialize_export(
     }
 
     for part in parts {
-        for mesh in [part.local_mesh.as_ref(), part.world_mesh.as_ref()].into_iter().flatten() {
-            if mesh.positions.len() > 500_000 || mesh.indices.len() > 1_000_000
-                || mesh.positions.iter().flatten().any(|x| !x.is_finite() || x.abs() > f32::MAX as f64)
-                || mesh.indices.iter().flatten().any(|i| *i as usize >= mesh.positions.len()) {
+        for mesh in [part.local_mesh.as_ref(), part.world_mesh.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            if mesh.positions.len() > 500_000
+                || mesh.indices.len() > 1_000_000
+                || mesh
+                    .positions
+                    .iter()
+                    .flatten()
+                    .any(|x| !x.is_finite() || x.abs() > f32::MAX as f64)
+                || mesh
+                    .indices
+                    .iter()
+                    .flatten()
+                    .any(|i| *i as usize >= mesh.positions.len())
+            {
                 return Err(SplendorError::invalid_argument("Export mesh has invalid indices, nonfinite positions, or exceeds the supported per-part budget"));
             }
         }
@@ -159,7 +180,11 @@ pub fn serialize_export(
         ExportFormat::Glb => serialize_glb(scene, parts),
         ExportFormat::Stl => serialize_binary_stl(scene, parts),
         ExportFormat::Obj => serialize_obj(scene, parts),
-        ExportFormat::Step | ExportFormat::Usd | ExportFormat::ThreeMf | ExportFormat::Iges | ExportFormat::Fbx => exchange::serialize(scene, parts, format),
+        ExportFormat::Step
+        | ExportFormat::Usd
+        | ExportFormat::ThreeMf
+        | ExportFormat::Iges
+        | ExportFormat::Fbx => exchange::serialize(scene, parts, format),
     }
 }
 
@@ -364,10 +389,7 @@ fn serialize_glb(
 
         let mut node_obj = serde_json::Map::new();
         node_obj.insert("name".into(), serde_json::json!(p.entity_id));
-        node_obj.insert(
-            "translation".into(),
-            serde_json::json!(tf.translation),
-        );
+        node_obj.insert("translation".into(), serde_json::json!(tf.translation));
         node_obj.insert("rotation".into(), serde_json::json!(tf.rotation));
         node_obj.insert("scale".into(), serde_json::json!(tf.scale));
         if let Some(mi) = mesh_idx_opt {
@@ -390,7 +412,9 @@ fn serialize_glb(
 
     // glTF mandates meters and +Y up; canonical Splendor documents stay in their declared frame.
     if scene.coordinates.up_axis.as_str() != "+Z" {
-        return Err(SplendorError::unsupported("GLB export currently requires canonical +Z-up coordinates"));
+        return Err(SplendorError::unsupported(
+            "GLB export currently requires canonical +Z-up coordinates",
+        ));
     }
     let basis_node = nodes_json.len();
     let q = std::f64::consts::FRAC_1_SQRT_2;
@@ -504,7 +528,7 @@ fn material_to_gltf_json(mat: &MaterialDef) -> serde_json::Value {
 }
 
 fn pad_align4(buf: &mut Vec<u8>) {
-    while buf.len() % 4 != 0 {
+    while !buf.len().is_multiple_of(4) {
         buf.push(0);
     }
 }
@@ -675,7 +699,8 @@ pub fn verify_exported_bytes(
                 let tri_cnt = u32::from_le_bytes(bytes[80..84].try_into().unwrap()) as usize;
                 if bytes.len() != 84 + tri_cnt * 50 {
                     valid = false;
-                    diagnostics.push("Binary STL byte length does not match 84 + 50 * tri_count.".into());
+                    diagnostics
+                        .push("Binary STL byte length does not match 84 + 50 * tri_count.".into());
                 } else {
                     parsed_nodes = 1;
                     parsed_tris = tri_cnt;
@@ -697,12 +722,20 @@ pub fn verify_exported_bytes(
                 diagnostics.push("OBJ is not valid UTF-8.".into());
             }
         }
-        ExportFormat::Step | ExportFormat::Usd | ExportFormat::ThreeMf | ExportFormat::Iges | ExportFormat::Fbx => {
-            match exchange::verify(format, bytes) {
-                Ok((nodes, triangles)) => { parsed_nodes = nodes; parsed_tris = triangles; }
-                Err(reason) => { valid = false; diagnostics.push(reason); }
+        ExportFormat::Step
+        | ExportFormat::Usd
+        | ExportFormat::ThreeMf
+        | ExportFormat::Iges
+        | ExportFormat::Fbx => match exchange::verify(format, bytes) {
+            Ok((nodes, triangles)) => {
+                parsed_nodes = nodes;
+                parsed_tris = triangles;
             }
-        }
+            Err(reason) => {
+                valid = false;
+                diagnostics.push(reason);
+            }
+        },
     }
 
     ExportVerificationReport {
@@ -717,6 +750,103 @@ pub fn verify_exported_bytes(
         preserved_entity_ids: preserved_ids,
         diagnostics,
     }
+}
+
+// A separate parser checks the generated binary buffer/accessor relationships.
+fn validate_glb_buffers(
+    doc: &serde_json::Value,
+    bytes: &[u8],
+    bin_header: usize,
+) -> Result<(), String> {
+    let buffers = doc.get("buffers").and_then(|v| v.as_array());
+    if buffers.is_none() {
+        return Ok(());
+    }
+    if bin_header
+        .checked_add(8)
+        .is_none_or(|end| end > bytes.len())
+    {
+        return Err("Missing binary chunk".into());
+    }
+    let len = u32::from_le_bytes(bytes[bin_header..bin_header + 4].try_into().unwrap()) as usize;
+    let tag = u32::from_le_bytes(bytes[bin_header + 4..bin_header + 8].try_into().unwrap());
+    if tag != 0x004e4942 || bin_header + 8 + len != bytes.len() || !len.is_multiple_of(4) {
+        return Err("Invalid BIN chunk length/tag/alignment".into());
+    }
+    let declared = doc["buffers"][0]["byteLength"]
+        .as_u64()
+        .ok_or("Missing buffer length")? as usize;
+    if declared > len {
+        return Err("Declared buffer exceeds BIN chunk".into());
+    }
+    let views = doc["bufferViews"]
+        .as_array()
+        .ok_or("Missing buffer views")?;
+    for view in views {
+        if view["buffer"].as_u64() != Some(0) {
+            return Err("Invalid buffer reference".into());
+        }
+        let offset = view["byteOffset"].as_u64().unwrap_or(0) as usize;
+        let length = view["byteLength"]
+            .as_u64()
+            .ok_or("Missing bufferView length")? as usize;
+        if offset.checked_add(length).is_none_or(|end| end > declared) || !offset.is_multiple_of(4)
+        {
+            return Err("Buffer view overflow or alignment error".into());
+        }
+    }
+    let accs = doc["accessors"].as_array().ok_or("Missing accessors")?;
+    for acc in accs {
+        let view = views
+            .get(acc["bufferView"].as_u64().ok_or("Missing accessor view")? as usize)
+            .ok_or("Invalid accessor view")?;
+        let component_size: usize = match acc["componentType"].as_u64() {
+            Some(5126) | Some(5125) => 4,
+            _ => return Err("Unsupported accessor component type".into()),
+        };
+        let dimensions: usize = match acc["type"].as_str() {
+            Some("VEC3") => 3,
+            Some("VEC2") => 2,
+            Some("SCALAR") => 1,
+            _ => return Err("Invalid accessor type".into()),
+        };
+        let count = acc["count"].as_u64().ok_or("Missing accessor count")? as usize;
+        let size = count
+            .checked_mul(component_size * dimensions)
+            .ok_or("Accessor count overflow")?;
+        if size > view["byteLength"].as_u64().unwrap_or(0) as usize {
+            return Err("Accessor exceeds buffer view".into());
+        }
+    }
+    for mesh in doc["meshes"].as_array().ok_or("Missing meshes")? {
+        for primitive in mesh["primitives"].as_array().ok_or("Missing primitives")? {
+            let pos = accs
+                .get(
+                    primitive["attributes"]["POSITION"]
+                        .as_u64()
+                        .ok_or("Missing positions")? as usize,
+                )
+                .ok_or("Invalid positions accessor")?;
+            let idx = accs
+                .get(primitive["indices"].as_u64().ok_or("Missing indices")? as usize)
+                .ok_or("Invalid indices accessor")?;
+            let vertex_count = pos["count"].as_u64().unwrap_or(0);
+            let view = &views[idx["bufferView"].as_u64().unwrap() as usize];
+            let base = bin_header + 8 + view["byteOffset"].as_u64().unwrap_or(0) as usize;
+            let count = idx["count"].as_u64().unwrap_or(0) as usize;
+            if !count.is_multiple_of(3) {
+                return Err("Triangle index count is not divisible by three".into());
+            }
+            for k in 0..count {
+                let offset = base + k * 4;
+                let value = u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap());
+                if value as u64 >= vertex_count {
+                    return Err("Index exceeds POSITION accessor".into());
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -772,7 +902,8 @@ mod tests {
         }
         for format in [ExportFormat::Usd, ExportFormat::Fbx, ExportFormat::Iges] {
             let (bytes, _, _) = serialize_export(&scene, &parts, format).unwrap();
-            let report = verify_exported_bytes("mesh", format, &bytes, &sha256_hex(&bytes)); assert!(report.valid, "{format:?}: {:?}", report.diagnostics);
+            let report = verify_exported_bytes("mesh", format, &bytes, &sha256_hex(&bytes));
+            assert!(report.valid, "{format:?}: {:?}", report.diagnostics);
         }
         // Open plates must not be mislabeled as solid STEP/3MF model objects.
         for format in [ExportFormat::Step, ExportFormat::ThreeMf] {
@@ -781,54 +912,16 @@ mod tests {
         let mut corrupted = glb;
         let last = corrupted.len() - 1;
         corrupted[last] = 255;
-        let report = verify_exported_bytes("corrupt", ExportFormat::Glb, &corrupted, &sha256_hex(&corrupted));
+        let report = verify_exported_bytes(
+            "corrupt",
+            ExportFormat::Glb,
+            &corrupted,
+            &sha256_hex(&corrupted),
+        );
         assert!(report.sha256_matches);
-        assert!(!report.valid, "Structural verification must reject invalid indices even when the file hash matches");
-
+        assert!(
+            !report.valid,
+            "Structural verification must reject invalid indices even when the file hash matches"
+        );
     }
-}
-
-// A separate parser checks the generated binary buffer/accessor relationships.
-fn validate_glb_buffers(doc: &serde_json::Value, bytes: &[u8], bin_header: usize) -> Result<(), String> {
-    let buffers = doc.get("buffers").and_then(|v| v.as_array());
-    if buffers.is_none() { return Ok(()); }
-    if bin_header.checked_add(8).is_none_or(|end| end > bytes.len()) { return Err("Missing binary chunk".into()); }
-    let len = u32::from_le_bytes(bytes[bin_header..bin_header+4].try_into().unwrap()) as usize;
-    let tag = u32::from_le_bytes(bytes[bin_header+4..bin_header+8].try_into().unwrap());
-    if tag != 0x004e4942 || bin_header+8+len != bytes.len() || len % 4 != 0 { return Err("Invalid BIN chunk length/tag/alignment".into()); }
-    let declared = doc["buffers"][0]["byteLength"].as_u64().ok_or("Missing buffer length")? as usize;
-    if declared > len { return Err("Declared buffer exceeds BIN chunk".into()); }
-    let views = doc["bufferViews"].as_array().ok_or("Missing buffer views")?;
-    for view in views {
-        if view["buffer"].as_u64() != Some(0) { return Err("Invalid buffer reference".into()); }
-        let offset = view["byteOffset"].as_u64().unwrap_or(0) as usize;
-        let length = view["byteLength"].as_u64().ok_or("Missing bufferView length")? as usize;
-        if offset.checked_add(length).is_none_or(|end| end > declared) || offset % 4 != 0 { return Err("Buffer view overflow or alignment error".into()); }
-    }
-    let accs = doc["accessors"].as_array().ok_or("Missing accessors")?;
-    for acc in accs {
-        let view = views.get(acc["bufferView"].as_u64().ok_or("Missing accessor view")? as usize).ok_or("Invalid accessor view")?;
-        let component_size: usize = match acc["componentType"].as_u64() { Some(5126)|Some(5125)=>4, _=>return Err("Unsupported accessor component type".into()) };
-        let dimensions: usize = match acc["type"].as_str() { Some("VEC3")=>3,Some("VEC2")=>2,Some("SCALAR")=>1,_=>return Err("Invalid accessor type".into()) };
-        let count = acc["count"].as_u64().ok_or("Missing accessor count")? as usize;
-        let size = count.checked_mul(component_size*dimensions).ok_or("Accessor count overflow")?;
-        if size > view["byteLength"].as_u64().unwrap_or(0) as usize { return Err("Accessor exceeds buffer view".into()); }
-    }
-    for mesh in doc["meshes"].as_array().ok_or("Missing meshes")? {
-        for primitive in mesh["primitives"].as_array().ok_or("Missing primitives")? {
-            let pos = accs.get(primitive["attributes"]["POSITION"].as_u64().ok_or("Missing positions")? as usize).ok_or("Invalid positions accessor")?;
-            let idx = accs.get(primitive["indices"].as_u64().ok_or("Missing indices")? as usize).ok_or("Invalid indices accessor")?;
-            let vertex_count = pos["count"].as_u64().unwrap_or(0);
-            let view = &views[idx["bufferView"].as_u64().unwrap() as usize];
-            let base = bin_header+8+view["byteOffset"].as_u64().unwrap_or(0) as usize;
-            let count = idx["count"].as_u64().unwrap_or(0) as usize;
-            if count % 3 != 0 { return Err("Triangle index count is not divisible by three".into()); }
-            for k in 0..count {
-                let offset = base+k*4;
-                let value = u32::from_le_bytes(bytes[offset..offset+4].try_into().unwrap());
-                if value as u64 >= vertex_count { return Err("Index exceeds POSITION accessor".into()); }
-            }
-        }
-    }
-    Ok(())
 }

@@ -25,3 +25,9 @@ was not retained by the initial environment bootstrap. Before production use:
 replace these snapshots with audited, revision-pinned/registry-published versions,
 record origins and licenses, run dependency/security review, and retest on each
 supported target. Do not publish this as a release-grade supply-chain setup.
+
+The `rustversion/build` and `thiserror/build` source directories are likewise
+relocated to `build_support` (with manifest/include paths and local checksums
+updated). Directories named `build` are omitted by the hosting snapshot system;
+previous incremental caches concealed these missing build scripts. Clean-target
+Rust 1.99.0 builds now exercise these sources.

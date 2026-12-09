@@ -8,10 +8,11 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
 
 ## Quick start
 
-From the repository root on Linux, with a current Rust toolchain (dependency
-manifests require 1.89+) and a C compiler:
+From the repository root on Linux, with Rust **1.99.0** (pinned in `rust-toolchain.toml`),
+a C/C++ compiler, and standard build tools (Ubuntu: `build-essential pkg-config`):
 
 ```sh
+rustup toolchain install 1.99.0 --profile minimal --component rustfmt,clippy
 cargo build --workspace --offline
 # Use a fresh directory for this one-time example build.
 export SPLENDOR_DATA_DIR="$PWD/.splendor-data/my-first-enclosure"
@@ -25,6 +26,9 @@ No Node.js backend, cloud account, or CDN is required. Browser assets are bundle
 
 **Start here:** [User guide](docs/USER_GUIDE.md) — setup, review controls, CLI/MCP,
 version-aware edits, annotations, saved work, and troubleshooting.
+
+**Build/test troubleshooting and a reproducible 25-part car:** [Acceptance report](docs/ACCEPTANCE.md).
+This vendor snapshot is Linux-only; native Windows/macOS builds are not supported.
 
 ## What file format does Splendor produce?
 

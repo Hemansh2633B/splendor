@@ -16,7 +16,7 @@ pub mod __private$$ {
 ";
 
 fn main() {
-    println!("cargo:rerun-if-changed=build/probe.rs");
+    println!("cargo:rerun-if-changed=build_support/probe.rs");
 
     println!("cargo:rustc-check-cfg=cfg(error_generic_member_access)");
     println!("cargo:rustc-check-cfg=cfg(thiserror_nightly_testing)");
@@ -103,7 +103,7 @@ fn compile_probe(rustc_bootstrap: bool) -> bool {
     let rustc = cargo_env_var("RUSTC");
     let out_dir = cargo_env_var("OUT_DIR");
     let out_subdir = Path::new(&out_dir).join("probe");
-    let probefile = Path::new("build").join("probe.rs");
+    let probefile = Path::new("build_support").join("probe.rs");
 
     if let Err(err) = fs::create_dir(&out_subdir) {
         if err.kind() != ErrorKind::AlreadyExists {

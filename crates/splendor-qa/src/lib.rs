@@ -7,7 +7,7 @@ use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use splendor_core::new_id;
-use splendor_kernel::{MeshData};
+use splendor_kernel::MeshData;
 use splendor_kernel_mesh::analyze_mesh_topology;
 use splendor_scene::SceneDocument;
 use splendor_spatial::compute_clearance;
@@ -25,7 +25,9 @@ pub enum QaStatus {
 }
 
 /// Allowed severity levels (`schemas/qa-finding.schema.json`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
 #[serde(rename_all = "lowercase")]
 pub enum QaSeverity {
     Info,
@@ -143,14 +145,8 @@ pub struct RepairProposal {
 #[serde(tag = "repair_kind", rename_all = "snake_case")]
 pub enum RepairAction {
     MeshAutoRepair { entity_id: String },
-    ResolveOverlapByTranslation {
-        entity_id: String,
-        delta: [f64; 3],
-    },
-    GroundFloatingEntity {
-        entity_id: String,
-        delta_z: f64,
-    },
+    ResolveOverlapByTranslation { entity_id: String, delta: [f64; 3] },
+    GroundFloatingEntity { entity_id: String, delta_z: f64 },
 }
 
 /// Run the full geometric and spatial QA suite against a scene and its world-space entity meshes.
@@ -233,7 +229,9 @@ pub fn run_qa_suite(
                 check_id: "mesh.watertight".to_string(),
                 status: QaStatus::PASS,
                 severity: QaSeverity::Info,
-                message: format!("Entity '{eid}' is closed and watertight (0 open boundary edges)."),
+                message: format!(
+                    "Entity '{eid}' is closed and watertight (0 open boundary edges)."
+                ),
                 entity_ids: vec![eid.clone()],
                 location: None,
                 measured_value: Some(serde_json::json!({ "open_boundary_edges": 0 })),
@@ -585,12 +583,25 @@ pub fn run_qa_suite(
     }
 
     findings.push(QaFinding {
-        finding_id: next_fid(), scene_version: scene.version_id.clone(),
-        check_id: "manufacturing.local_wall_thickness".into(), status: QaStatus::NOT_RUN,
-        severity: QaSeverity::Info, message: "Local wall-thickness sampling and process-specific printability have not been run.".into(),
-        entity_ids: vec![], location: None, measured_value: None, expected_value: None,
-        tolerance: None, method: None, backend: None, backend_version: None, confidence: None,
-        limitations: vec!["Bounding extents do not prove minimum internal wall thickness.".into()], repair_hints: vec![],
+        finding_id: next_fid(),
+        scene_version: scene.version_id.clone(),
+        check_id: "manufacturing.local_wall_thickness".into(),
+        status: QaStatus::NOT_RUN,
+        severity: QaSeverity::Info,
+        message:
+            "Local wall-thickness sampling and process-specific printability have not been run."
+                .into(),
+        entity_ids: vec![],
+        location: None,
+        measured_value: None,
+        expected_value: None,
+        tolerance: None,
+        method: None,
+        backend: None,
+        backend_version: None,
+        confidence: None,
+        limitations: vec!["Bounding extents do not prove minimum internal wall thickness.".into()],
+        repair_hints: vec![],
     });
     let summary = ValidationSummary::from_findings(&findings);
     let ready_for_review = summary.fail == 0;
@@ -623,7 +634,10 @@ pub fn propose_repairs(
             continue;
         }
         match f.check_id.as_str() {
-            "mesh.manifold" | "mesh.watertight" | "mesh.normals_orientation" | "mesh.degenerate_faces" => {
+            "mesh.manifold"
+            | "mesh.watertight"
+            | "mesh.normals_orientation"
+            | "mesh.degenerate_faces" => {
                 if let Some(eid) = f.entity_ids.first() {
                     proposals.push(RepairProposal {
                         proposal_id: new_id("repair"),

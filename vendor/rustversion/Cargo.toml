@@ -2,7 +2,7 @@
 name = "rustversion"
 version = "1.0.23"
 authors = ["David Tolnay <dtolnay@gmail.com>"]
-build = "build/build.rs"
+build = "build_support/build.rs"
 categories = ["development-tools::build-utils", "no-std", "no-std::no-alloc"]
 description = "Conditional compilation according to rustc compiler version"
 documentation = "https://docs.rs/rustversion"

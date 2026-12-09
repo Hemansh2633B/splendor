@@ -83,9 +83,8 @@ Pink markers are pending; amber are unresolved; green are resolved. Marker visib
 is not proof of unobstructed line-of-sight. Checklist checkboxes and measurements are
 not persisted; checklist ticks do **not** approve or lock a release.
 
-The current sandbox cannot run the interactive browser acceptance suite because of
-missing Chromium system libraries. Pure viewer-math tests and TypeScript checks pass;
-see [validation status](IMPLEMENTATION.md#h-executed-validation).
+Chromium interaction smoke, pure viewer-math tests and TypeScript checks pass.
+Smoke coverage is not exhaustive; see [acceptance evidence and limitations](ACCEPTANCE.md).
 
 ## 4. Inspect and export through the CLI
 

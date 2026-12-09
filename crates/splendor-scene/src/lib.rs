@@ -388,10 +388,7 @@ impl SceneDocument {
                         "Cannot reparent entity under its own descendant.",
                     ));
                 }
-                probe = self
-                    .entities
-                    .get(p)
-                    .and_then(|e| e.parent_id.as_deref());
+                probe = self.entities.get(p).and_then(|e| e.parent_id.as_deref());
             }
         }
 
@@ -653,7 +650,9 @@ pub fn three_way_merge(
                 domain: "entity_creation".to_string(),
                 target_branch_version: target.version_id.clone(),
                 source_branch_version: source.version_id.clone(),
-                description: format!("Both branches independently added entity '{s_id}' with differing definitions."),
+                description: format!(
+                    "Both branches independently added entity '{s_id}' with differing definitions."
+                ),
             });
         }
     }
@@ -669,7 +668,9 @@ pub fn three_way_merge(
                 domain: "delete_modify".to_string(),
                 target_branch_version: target.version_id.clone(),
                 source_branch_version: source.version_id.clone(),
-                description: format!("Source branch deleted '{s_rem}' while target branch modified it."),
+                description: format!(
+                    "Source branch deleted '{s_rem}' while target branch modified it."
+                ),
             });
         }
     }
