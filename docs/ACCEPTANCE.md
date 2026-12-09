@@ -53,8 +53,11 @@ This override is not required by the application and is not committed globally.
 Chromium's bundled AL2023 NSS libraries were extracted and used via
 `LD_LIBRARY_PATH` here; ordinary Linux hosts need Chromium system dependencies.
 
-GitHub CI status is recorded in the implementation handoff after the push;
-local success alone is not evidence of remote CI success.
+GitHub CI run [48388794462](https://github.com/Hemansh2633B/splendor/actions/runs/48388794462)
+completed **successfully** for code commit `e4489e2`: Rust, viewer and car-acceptance
+all green. The car job built exports, checked independent readers, ran real
+Chromium interaction and uploaded artifacts. Local success alone was not used as
+evidence of remote success. Changes are in PR #3, not merged automatically.
 
 ## Reproduce the car and independent readers
 
