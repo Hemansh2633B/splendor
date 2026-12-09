@@ -1,5 +1,8 @@
 # Canonical scene format
 
+For current native SQLite/JSON storage versus derived model files, see [FILE_FORMATS.md](FILE_FORMATS.md). The structures below are target contracts and conceptual examples, not a stable import format.
+
+
 ## 1. Purpose
 
 The canonical scene is the authoritative editable representation. It must preserve semantic identity, construction history, representation type, coordinate frames, physical units, materials, constraints, and provenance. Render meshes and interchange files are derived artifacts; they are not automatically the source of truth.

@@ -1,5 +1,8 @@
 # Quality assurance, diagnostics, and export
 
+For **currently supported** GLB/STL/OBJ exports, file locations, units, and losses, see [FILE_FORMATS.md](FILE_FORMATS.md). The format table below describes target scope; it is not a support matrix.
+
+
 > Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 

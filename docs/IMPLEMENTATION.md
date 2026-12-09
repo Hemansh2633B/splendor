@@ -1,5 +1,8 @@
 # Implementation checkpoint — 2026-12-09
 
+For practical setup and commands, see [USER_GUIDE.md](USER_GUIDE.md); for supported exports and saved project data, see [FILE_FORMATS.md](FILE_FORMATS.md).
+
+
 The other design documents describe the target product. This document and
 `FEATURE_STATUS.md` describe the current implementation, not that target.
 

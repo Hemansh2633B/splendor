@@ -1,5 +1,8 @@
 # Local web viewer
 
+For step-by-step setup and review instructions, see the [user guide](USER_GUIDE.md). For bundle contents and supported exports, see [output formats](FILE_FORMATS.md).
+
+
 > Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 
