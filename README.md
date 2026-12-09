@@ -1,0 +1,71 @@
+# Splendor
+
+**An AI-native, headless 3D construction system with a local web review viewer.**
+
+Splendor is specified as a machine-operated 3D modeling environment. Its primary users are autonomous agents and orchestration systems—not people operating a traditional DCC interface. Agents create, inspect, revise, validate, version, and export models through deterministic tools and structured data. A lightweight local webpage provides a zero-install way for people to inspect completed work and leave spatial feedback.
+
+> **Project status: documentation baseline.** This repository was empty when this specification was created. The documents describe the intended architecture and acceptance criteria; they do not claim that any feature or runtime is implemented.
+
+## Product contract
+
+1. **Headless by default.** Geometry construction and validation run without opening or rendering an interactive viewport.
+2. **Machine-native interface.** Every capability is exposed through typed, discoverable, versioned tools. MCP is the preferred agent integration; a local JSON-RPC/HTTP interface and CLI may also be provided.
+3. **Reproducible edits.** Mutations are atomic operations with stable IDs, deterministic inputs, replay records, and explicit scene versions.
+4. **Branchable scenes.** Agents can snapshot, branch, compare, merge, and promote scene states without overwriting one another.
+5. **Geometry with semantics.** A model is not just triangles: it retains part identity, units, coordinate frames, constraints, features, materials, provenance, and validation results.
+6. **Review in a browser.** A local web viewer opens completed models, supports inspection and annotation, and works without uploading assets to a cloud service.
+7. **Honest validation.** Geometry checks, visual similarity scores, simulations, and manufacturing checks report their methods, assumptions, confidence, and limitations.
+
+## Documentation map
+
+| Document | Purpose |
+|---|---|
+| [Product requirements](docs/PRODUCT_REQUIREMENTS.md) | Goals, actors, scope, system-level requirements, acceptance criteria |
+| [Architecture](docs/ARCHITECTURE.md) | Runtime boundaries, data flow, versioning, jobs, and concurrency |
+| [AI tool protocol](docs/AI_PROTOCOL.md) | MCP/tool surface, request envelopes, operations, events, and errors |
+| [Scene format](docs/SCENE_FORMAT.md) | Canonical scene graph, geometry references, units, transforms, and provenance |
+| [Local viewer](docs/LOCAL_VIEWER.md) | Local web app behavior, API, security, and review workflow |
+| [QA and export](docs/QA_AND_EXPORT.md) | Automated validation, scoring, reports, and interchange formats |
+| [Security](docs/SECURITY.md) | Sandbox boundaries, resource limits, trust model, and local network rules |
+| [Roadmap](docs/ROADMAP.md) | Delivery phases and dependency order |
+| [Feature catalog](docs/FEATURE_CATALOG.md) | Traceability for all 105 requested capabilities |
+
+## Intended high-level workflow
+
+    Agent / orchestrator
+           | MCP tools or local JSON-RPC
+           v
+    Headless runtime ---- operation log / scene DAG
+           |                         |
+           v                         v
+    Geometry + semantic scene     snapshots / branches
+           |
+           v
+    QA, diagnostics, renders, exports
+           |
+           +----> local review bundle
+                        |
+                        v
+              http://127.0.0.1:<port>
+                 browser viewer
+                        |
+                        v
+              spatial review annotations
+                        |
+                        +----> targeted agent revision
+
+The browser viewer is a review and feedback surface, not a requirement for building geometry. An agent must be able to complete and validate a model with the viewer closed.
+
+## Initial implementation principle
+
+Build one complete vertical slice before attempting the full feature catalog:
+
+- start the headless service;
+- create and edit a small parametric scene through MCP;
+- save a deterministic operation log and scene snapshot;
+- run geometry validation;
+- export a GLB review artifact and manifest;
+- open it at a localhost URL in the browser;
+- add a spatial annotation and return it to the agent as structured data.
+
+The roadmap defines the acceptance tests for this slice. Advanced CAD kernels, neural geometry ingestion, simulation, and automatic retopology should be added behind stable interfaces rather than blocking the first usable workflow.
