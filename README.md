@@ -32,13 +32,16 @@ version-aware edits, annotations, saved work, and troubleshooting.
   includes part hierarchy and materials, but not editable exact CAD history.
 - **Binary STL (`.stl`)** — triangle-mesh export; importer units must be set explicitly.
 - **Wavefront OBJ (`.obj`)** — named mesh objects; no companion MTL/material export.
+- **Experimental exchange:** STEP (`.step`, faceted solids), IGES (`.iges`, triangle
+  wireframe outlines), 3MF (`.3mf`, mesh package), ASCII FBX (`.fbx`), and ASCII
+  USD (`.usda`). These do not preserve exact editable CAD history.
 - **Review bundle directory** — `model.glb`, `manifest.json`, `report.json`, and
   `contact_sheet.svg`. The example creates this automatically.
 
 Explicit exports are saved under `$SPLENDOR_DATA_DIR/exports/<export_id>/`;
 review bundles under `$SPLENDOR_DATA_DIR/bundles/<asset_id>/`.
 Editable native work stays in **SQLite plus JSON geometry blobs**, not a single
-portable project file. **STEP, IGES, 3MF, FBX, and USD are not currently supported.**
+portable project file. **Analytic STEP/IGES surfaces, binary FBX/USDC, and USDZ remain unsupported.**
 See [file formats, units, and conversion losses](docs/FILE_FORMATS.md).
 
 ## Target product contract

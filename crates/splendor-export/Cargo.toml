@@ -16,3 +16,6 @@ splendor-scene = { workspace = true }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+splendor-kernel-mesh.workspace = true

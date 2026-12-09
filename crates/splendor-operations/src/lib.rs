@@ -85,7 +85,7 @@ impl Engine {
         let persist = env.dry_run != Some(true);
         let mut response = ToolResponseEnvelope::ok(&env.request_id, Value::Null);
         let data = match name {
-            "system.capabilities" => json!({"kernels": [self.kernel.capabilities()], "export_formats": ["glb", "stl", "obj"], "experimental_representations": ["brep", "sdf"], "limits": self.limits}),
+            "system.capabilities" => json!({"kernels": [self.kernel.capabilities()], "export_formats": ["glb", "stl", "obj", "step", "iges", "fbx", "usda", "3mf"], "experimental_representations": ["brep", "sdf"], "limits": self.limits}),
             "scene.list" => encode(self.store.list_scenes()?)?,
             "jobs.list" => encode(self.store.list_jobs(p.get("scene_id").and_then(Value::as_str))?)?,
             "jobs.get" => encode(self.store.get_job(&arg::<String>(&p, "job_id")?)?)?,
@@ -266,7 +266,7 @@ pub fn tool_schema(name: &str) -> Value {
     match name {
         "jobs.get" | "jobs.cancel" => put("job_id",string(),true),
         "export.verify" => put("export_id",string(),true),
-        "export.create" => put("format",json!({"enum":["glb","stl","obj"]}),true),
+        "export.create" => put("format",json!({"enum":["glb","stl","obj","step","iges","fbx","usd","usda","3mf"]}),true),
         "scene.create" => { put("id",string(),false);put("name",string(),false); }
         "scene.snapshot" => put("label",string(),true),
         "scene.diff" => put("from_version",string(),true),
@@ -280,6 +280,6 @@ pub fn tool_schema(name: &str) -> Value {
         _ => ()
     }
     if name.starts_with("geometry.") && name != "geometry.inspect" || name == "material.assign" { required.push("expected_scene_version"); }
-    if name.starts_with("geometry.") || name.starts_with("material.") || matches!(name,"scene.inspect"|"scene.bounds"|"scene.snapshot"|"scene.diff"|"qa.run"|"viewer.bundle.create") { required.push("scene_id"); }
+    if name.starts_with("geometry.") || name.starts_with("material.") || matches!(name,"scene.inspect"|"scene.bounds"|"scene.snapshot"|"scene.diff"|"qa.run"|"qa.submit"|"export.create"|"viewer.bundle.create") { required.push("scene_id"); }
     json!({"type":"object","properties":props,"required":required,"$defs":defs,"additionalProperties":true})
 }

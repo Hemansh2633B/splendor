@@ -9,6 +9,15 @@ fn mechanical_enclosure_review_revision_and_recovery() {
     assert_eq!(before["manifest_version"],"1.0.0");
     assert_eq!(before["units"]["length"],"mm");
     assert_eq!(before["parts"].as_array().unwrap().len(),6);
+    for format in ["step", "iges", "3mf", "fbx", "usda"] {
+        let exported = engine.invoke("export.create",json!({"scene_id":"mechanical_enclosure","format":format}));
+        assert!(exported.error.is_none(), "{format}: {:?}", exported.error);
+        let meta = exported.data.unwrap();
+        assert_eq!(meta["verified"], true, "{format}");
+        let verified = engine.invoke("export.verify",json!({"export_id":meta["export_id"]}));
+        assert_eq!(verified.data.unwrap()["valid"], true, "{format}");
+        assert!(!meta["conversion_limitations"].as_array().unwrap().is_empty());
+    }
     let version=before["scene_version"].as_str().unwrap();let asset=before["asset_id"].as_str().unwrap();
     let glb=engine.store.read_bundle_file(asset,"model.glb").unwrap();
     let verification=splendor_export::verify_exported_bytes("enclosure",splendor_export::ExportFormat::Glb,&glb,&splendor_core::sha256_hex(&glb));

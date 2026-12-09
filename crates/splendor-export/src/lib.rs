@@ -5,9 +5,11 @@
 //!   PBR materials (`pbrMetallicRoughness`), sharp CAD normals, UVs, transforms, and Splendor scene metadata.
 //! - **STL (Binary)**: Triangle mesh fabrication export.
 //! - **OBJ**: Interchange mesh export with named object groups (`o <entity_id>`).
-//! STEP and other unimplemented exchange formats are explicitly unsupported.
+//! STEP faceted solids, IGES triangle polylines, ASCII FBX/USDA, and 3MF Core mesh subsets.
 //!
-//! Unsupported formats (`FBX`, `IGES`, `USDZ`) explicitly return `UNSUPPORTED_CAPABILITY` (`Section 13`).
+//! Analytic CAD exchange and USDZ/binary USD are not implemented; conversion losses are explicit.
+
+mod exchange;
 
 use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
@@ -79,7 +81,7 @@ impl ExportFormat {
     pub fn is_supported(self) -> bool {
         matches!(
             self,
-            Self::Glb | Self::Stl | Self::Obj
+            Self::Glb | Self::Stl | Self::Obj | Self::Step | Self::Iges | Self::Fbx | Self::Usd | Self::ThreeMf
         )
     }
 }
@@ -139,7 +141,7 @@ pub fn serialize_export(
 ) -> Result<(Vec<u8>, Vec<String>, Vec<String>), SplendorError> {
     if !format.is_supported() {
         return Err(SplendorError::unsupported(format!(
-            "Export format '{}' is not implemented in Splendor exporter v{EXPORTER_VERSION}. Supported formats: glb, stl, obj.",
+            "Export format '{}' is not implemented in Splendor exporter v{EXPORTER_VERSION}. Supported formats: glb, stl, obj, step, iges, fbx, usda, 3mf.",
             format.extension()
         )));
     }
@@ -157,12 +159,7 @@ pub fn serialize_export(
         ExportFormat::Glb => serialize_glb(scene, parts),
         ExportFormat::Stl => serialize_binary_stl(scene, parts),
         ExportFormat::Obj => serialize_obj(scene, parts),
-        ExportFormat::Step | ExportFormat::Usd | ExportFormat::ThreeMf | ExportFormat::Iges | ExportFormat::Fbx => {
-            Err(SplendorError::unsupported(format!(
-                "Export format '{}' is not implemented.",
-                format.extension()
-            )))
-        }
+        ExportFormat::Step | ExportFormat::Usd | ExportFormat::ThreeMf | ExportFormat::Iges | ExportFormat::Fbx => exchange::serialize(scene, parts, format),
     }
 }
 
@@ -700,43 +697,11 @@ pub fn verify_exported_bytes(
                 diagnostics.push("OBJ is not valid UTF-8.".into());
             }
         }
-        ExportFormat::Step => {
-            if let Ok(text) = std::str::from_utf8(bytes) {
-                if !text.starts_with("ISO-10303-21;") || !text.contains("END-ISO-10303-21;") {
-                    valid = false;
-                    diagnostics.push("STEP header/footer markers missing.".into());
-                }
-                for line in text.lines() {
-                    if line.contains("FACETED_BREP('") {
-                        parsed_nodes += 1;
-                        if let Some(start) = line.find("FACETED_BREP('") {
-                            let sub = &line[start + 14..];
-                            if let Some(end) = sub.find('\'') {
-                                preserved_ids.push(sub[..end].to_string());
-                            }
-                        }
-                    } else if line.contains("FACE_SURFACE(") {
-                        parsed_tris += 1;
-                    }
-                }
-            } else {
-                valid = false;
-                diagnostics.push("STEP file is not valid UTF-8.".into());
+        ExportFormat::Step | ExportFormat::Usd | ExportFormat::ThreeMf | ExportFormat::Iges | ExportFormat::Fbx => {
+            match exchange::verify(format, bytes) {
+                Ok((nodes, triangles)) => { parsed_nodes = nodes; parsed_tris = triangles; }
+                Err(reason) => { valid = false; diagnostics.push(reason); }
             }
-        }
-        ExportFormat::Usd => {
-            if let Ok(text) = std::str::from_utf8(bytes) {
-                if !text.starts_with("#usda 1.0") {
-                    valid = false;
-                    diagnostics.push("Missing #usda 1.0 header.".into());
-                }
-                parsed_nodes = text.matches("def Mesh ").count();
-            } else {
-                valid = false;
-            }
-        }
-        _ => {
-            valid = false;
         }
     }
 
@@ -805,7 +770,12 @@ mod tests {
             assert!(report.valid);
             assert_eq!(report.parsed_triangle_count, 2);
         }
-        for format in [ExportFormat::Step, ExportFormat::Usd, ExportFormat::ThreeMf, ExportFormat::Fbx, ExportFormat::Iges] {
+        for format in [ExportFormat::Usd, ExportFormat::Fbx, ExportFormat::Iges] {
+            let (bytes, _, _) = serialize_export(&scene, &parts, format).unwrap();
+            let report = verify_exported_bytes("mesh", format, &bytes, &sha256_hex(&bytes)); assert!(report.valid, "{format:?}: {:?}", report.diagnostics);
+        }
+        // Open plates must not be mislabeled as solid STEP/3MF model objects.
+        for format in [ExportFormat::Step, ExportFormat::ThreeMf] {
             assert!(serialize_export(&scene, &parts, format).is_err());
         }
         let mut corrupted = glb;

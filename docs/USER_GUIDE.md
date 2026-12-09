@@ -97,6 +97,23 @@ cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanic
 cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanical_enclosure","format":"obj"}'
 ```
 
+### Experimental exchange formats
+
+```sh
+cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanical_enclosure","format":"step"}'
+cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanical_enclosure","format":"iges"}'
+cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanical_enclosure","format":"3mf"}'
+cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanical_enclosure","format":"fbx"}'
+cargo run -p splendor-cli --offline -- call export.create '{"scene_id":"mechanical_enclosure","format":"usda"}'
+```
+
+STEP is **faceted** CAD exchange, not analytic/NURBS geometry. IGES exports triangle
+**wireframe outlines only**, not surfaces/solids. STEP and 3MF reject open or
+inconsistently oriented mesh inputs. FBX and USDA flatten world-space mesh parts;
+FBX is ASCII 7.4 and USD outputs `.usda`, not binary USD or USDZ. Material/UV/history
+losses vary; inspect the response limitations and [format reference](FILE_FORMATS.md).
+These formats remain experimental; full downstream CAD application validation is unfinished.
+
 Each response contains `data.export_id`, `data.relative_path`, `data.sha256`,
 `data.scene_version`, and conversion limitations. Resolve `relative_path` against
 `SPLENDOR_DATA_DIR`, **not** the repository root. For example:
@@ -203,12 +220,12 @@ There is no stable portable `.splendor` single-file project archive or restore C
 | Version conflict | Inspect the current scene, review the intervening change, and submit a new intentional edit. |
 | Idempotency key reused | Same request ID was sent with different input; use a new ID for a new operation. |
 | HTTP 403 | Use the printed local URL; browser writes need the same origin and session header. The built-in viewer handles this. |
-| Unsupported format | Choose `glb`, `stl`, or `obj`; STEP/3MF/etc. are not implemented. |
+| Unsupported format | Choose a format listed by `system.capabilities`; binary FBX/USD, USDZ and analytic CAD export are not implemented. |
 | Empty/failed viewport | Check WebGL support and browser console. Geometry can still be inspected/exported headlessly. |
 | Slicer imports STL at wrong size | Set importer units to the scene unit (the example uses mm); STL has no standardized units. |
 
 Do not treat QA PASS, a correct-looking rendering, or the example recipe as proof
 that a part is safe to manufacture. Local wall-thickness and process-specific
-printability checks are NOT_RUN. Exact B-Rep CAD, STEP, general parametric rebuild,
+printability checks are NOT_RUN. Exact analytic B-Rep CAD, general parametric rebuild,
 constraint solving, and release approvals are unfinished. For the complete boundary,
 read [IMPLEMENTATION.md](IMPLEMENTATION.md) and [FEATURE_STATUS.md](FEATURE_STATUS.md).

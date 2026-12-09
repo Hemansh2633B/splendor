@@ -97,11 +97,14 @@ are incomplete.
 
 ## F. Exports and review
 
-Supported writers: GLB 2.0, binary STL, OBJ. GLB preserves entity IDs, hierarchy,
+Supported writers: GLB 2.0, binary STL, OBJ; experimental mesh-based STEP, IGES,
+3MF, ASCII FBX, and USDA exchange profiles (see ADR-0004). GLB preserves entity IDs, hierarchy,
 PBR factors, and uses a basis node converting canonical mm/+Z into meters/+Y.
 The viewer transforms back into canonical review units before picking coordinates.
 All formats lose procedural CAD history; STL loses parts/materials/standard units.
-STEP, IGES, FBX, USD and 3MF are unsupported. No placeholder writer is used for those formats. Verification checks hashes and basic format structure;
+STEP uses faceted solids, IGES uses triangle wireframe curves, 3MF uses core meshes,
+and FBX/USDA use flattened meshes. Exact analytic CAD, binary FBX/USDC, and USDZ
+remain unsupported. Verification checks hashes and basic format structure;
 it is not an independent comprehensive glTF validator or proof of equivalence.
 
 Bundles include GLB, SHA-256 manifest, QA JSON and deterministic SVG contact sheet.
@@ -126,7 +129,7 @@ and complete lock ownership/lease enforcement need hardening.
 ## H. Executed validation
 
 - `cargo check --workspace --offline`: passed.
-- `cargo test --workspace --offline`: passed; 13 tests, including Rust enclosure revision,
+- `cargo test --workspace --offline`: passed; 18 tests, including Rust enclosure revision,
   persistence, idempotency/stale edits, MCP stdio annotation retrieval, and job
   lifecycle tests in addition to unit tests.
 - `npm --prefix viewer run build`: passed, bundled locally.
@@ -143,6 +146,12 @@ and complete lock ownership/lease enforcement need hardening.
 
 `viewer/tests/smoke.cjs` is runnable with test-only `playwright-core` and
 `@sparticuz/chromium` dependencies plus Chromium system libraries. Full normal-browser security testing is still required.
+
+Additional exchange validation: five Rust profile tests passed; enclosure integration
+exports/verifies all five new profiles. External test-only readers opened USDA
+(OpenUSD), FBX (Three.js), and 3MF (standard ZIP/XML). steputils parsed STEP.
+Full OpenCascade STEP/IGES transfer was blocked by missing `libGL.so.1`; only STEP
+syntax and IGES fixed-record/polyline structure were checked independently.
 
 ## I. Reproducibility caveats
 

@@ -101,7 +101,7 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 95 | Automated 2D engineering blueprints | NOT_STARTED | No implemented acceptance path. |
 | 96 | BOM and part tree exporter | EXPERIMENTAL | Part manifest; no BOM aggregate/export tool. |
 | 97 | Provenance and decision audit trail | EXPERIMENTAL | Operation records and primitive history; complete entity rationale linking absent. |
-| 98 | Multi-format packaging | EXPERIMENTAL | GLB/STL/OBJ library writers; other formats unsupported. |
+| 98 | Multi-format packaging | EXPERIMENTAL | GLB/STL/OBJ plus experimental faceted STEP, wireframe IGES, core 3MF, ASCII FBX/USDA. No analytic CAD/history exchange; full CAD-reader validation blocked. |
 | 99 | Engine-ready prefab packaging | NOT_STARTED | No implemented acceptance path. |
 | 100 | Checklist-driven human sign-off gate | EXPERIMENTAL | Transient viewer checklist and approval storage types; durable gate absent. |
 | 101 | Reference overlay comparison | NOT_STARTED | No implemented acceptance path. |

@@ -11,9 +11,14 @@ specification is a roadmap, not a list of currently available exporters.
 | **STL (`.stl`), binary** | Yes | Triangle-mesh slicer/import workflows | World-space triangle soup. No standardized units, material, hierarchy, or stable part IDs. Check scale in the receiving application. |
 | **OBJ (`.obj`), Wavefront text** | Yes | Named-object mesh interchange | World-space vertices, normals, face indices, named object groups. No companion `.mtl`/textures or full PBR/material preservation. No standardized units or parametric history. |
 | Separate glTF JSON (`.gltf` + `.bin`) | No | — | The `gltf` format alias currently selects **GLB**, not separate JSON/bin output. |
-| STEP/STP, IGES, 3MF, FBX, USD/USDA/USDZ | No | Future CAD/manufacturing/DCC interchange | Unsupported; do not rename a GLB/STL to these extensions. |
+| STEP/STP (`.step`) | Experimental | Faceted solid interchange | AP203 faceted B-Rep, mm, product IDs/names. Closed oriented positive-volume meshes required. Not analytic/NURBS solids or CAD history. Full CAD-reader validation remains blocked. |
+| IGES/IGS (`.iges`) | Experimental | Wireframe exchange | IGES 5.3 Type 106 form 12 closed triangle outlines in mm. **Not surfaces or solids**; shared edges are duplicated and parts/materials are lost. |
+| 3MF (`.3mf`) | Experimental | Core mesh/build package | OPC ZIP with named triangle-mesh objects and build items in mm. Closed oriented positive-volume meshes required. No materials, print settings, or manufacturing extensions. |
+| FBX (`.fbx`) | Experimental | DCC mesh interchange | ASCII FBX 7.4; world-space geometry, names, +Z and unit metadata. No materials, UVs, rigging, animation, or binary FBX. Importer support varies. |
+| USD/USDA (`.usda`) | Experimental | OpenUSD mesh interchange | ASCII USDA; world meshes, entity-ID metadata, units/+Z and optional display color. No binary USDC, textures, full PBR network, hierarchy, or CAD history. |
+| USDZ, binary USDC/FBX, analytic STEP/IGES | No | — | Not implemented. Exported mesh data does not reconstruct exact analytic surfaces. |
 
-Create exports explicitly with `export.create`, selecting `glb`, `stl`, or `obj`.
+Create exports explicitly with `export.create`, selecting `glb`, `stl`, `obj`, `step`, `iges`, `3mf`, `fbx`, or `usda` (`usd` is an alias).
 See the [user guide](USER_GUIDE.md#4-inspect-and-export-through-the-cli) for commands.
 Files are written to `<data-dir>/exports/<export_id>/model.<extension>`. The response
 records source scene/version, format, relative path, SHA-256, byte size, and losses.
@@ -27,8 +32,9 @@ Current CLI-created scenes default to **mm**, degrees, right-handed **+Z up**.
 GLB uses a root basis node to convert document lengths into glTF-standard **meters**
 and **+Y up**. The local viewer reverses that basis for review coordinates. STL and
 OBJ coordinates remain in the document's length unit and world frame; importers
-must be configured accordingly. No current export retains a complete editable CAD
-feature tree, and no exact B-Rep exchange format is supported.
+must be configured accordingly. STEP/3MF/IGES normalize coordinates to mm; USDA and FBX declare the source unit
+with their format metadata. No current export retains a complete editable CAD
+feature tree; STEP uses faceted rather than analytic B-Rep.
 
 ## Review bundle: a directory, not a ZIP or single model file
 
@@ -83,6 +89,31 @@ data directory for an experimental project backup.
 ## Verification limits
 
 `export.verify` checks the stored artifact hash and basic structure. GLB parsing
-also checks buffer/accessor ranges and triangle indices. These checks do not prove
+also checks buffer/accessor ranges and triangle indices. Exchange subsets additionally check STEP references, IGES record
+layout/parameter pointers, FBX/USDA structure, and 3MF ZIP CRC/directory integrity.
+STEP and 3MF reject visibly open or inconsistently oriented input, but do not prove
+self-intersection freedom, correct shell nesting, or manufacturing readiness. These checks do not prove
 universal importer compatibility, exact geometry equivalence, manufacturing
 readiness, or CAD editability. QA findings disclose checks that were not run.
+
+
+## Exchange acceptance evidence
+
+The enclosure produces 6 mesh parts / 1064 triangles. OpenUSD independently read
+its USDA, and Three.js independently read its ASCII FBX. Standard ZIP/XML readers
+validated the 3MF package/model. steputils parsed the STEP entity records, and a
+separate fixed-record check found 1064 closed IGES triangle polylines. Full
+OpenCascade STEP/IGES reading was attempted but blocked by missing `libGL.so.1`.
+These are experimental profiles, not universal application compatibility promises.
+See [ADR-0004](decisions/ADR-0004-mesh-exchange-formats.md).
+
+For a repeatable independent FBX importer check after exporting, run:
+
+```sh
+npm --prefix viewer ci
+# Replace the path with the actual exported artifact. Counts are for the unmodified enclosure.
+node viewer/tests/exchange-fbx.cjs /absolute/path/to/model.fbx 6 1064
+```
+
+This importer check runs without Chromium. OpenUSD/steputils/ZIP/XML checks used
+external test-only tools; these are not application backends or runtime dependencies.

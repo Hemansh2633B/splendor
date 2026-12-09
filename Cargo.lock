@@ -936,6 +936,7 @@ dependencies = [
  "serde_json",
  "splendor-core",
  "splendor-kernel",
+ "splendor-kernel-mesh",
  "splendor-scene",
 ]
 
