@@ -102,12 +102,13 @@ STEP, IGES, FBX, USD and 3MF are unsupported. No placeholder writer is used for 
 it is not an independent comprehensive glTF validator or proof of equivalence.
 
 Bundles include GLB, SHA-256 manifest, QA JSON and deterministic SVG contact sheet.
-The viewer implements orbit/pan/zoom, perspective camera presets, part selection,
-isolate/show, wireframe, bounds, grid/axes, Z clipping, diagnostics and annotation
-submission. Browser writes use a session header and same-origin checks. Missing:
-orthographic projection switching, measurements, durable checklist sign-off,
-arbitrary clipping planes, hide controls, pinned marker rendering/reloading,
-release approval locks, and visual before/after overlays.
+The viewer implements orbit/pan/zoom, perspective/orthographic cameras, part selection, hide/isolate/show, wireframe,
+bounds, grid/axes, Z clipping, diagnostics, straight-line two-point measurements,
+and annotation submission. Saved annotations are reloaded for the exact asset/version
+and shown as world-space markers and text entries. Non-mm manifests use their declared
+length unit for coordinates and measurements. Browser writes use a session header and same-origin checks. Missing:
+durable checklist sign-off, arbitrary clipping planes, release approval locks,
+and visual before/after overlays. Viewer interactions remain browser-unverified.
 
 ## G. Security and limits
 
@@ -126,6 +127,9 @@ and complete lock ownership/lease enforcement need hardening.
   persistence, idempotency/stale edits, MCP stdio annotation retrieval, and job
   lifecycle tests in addition to unit tests.
 - `npm --prefix viewer run build`: passed, bundled locally.
+- `npm --prefix viewer test`: four pure review-math tests passed (units, measurements,
+  orthographic extents, exact-version pin filtering).
+- `npm --prefix viewer run typecheck`: strict TypeScript checking passed.
 - Generated review manifest and QA findings: validated against canonical schemas
   with an external test-only JSON Schema validator (not an application backend).
 - `cargo fmt --all -- --check`: blocked, no `cargo-fmt` installed.
@@ -153,5 +157,5 @@ This is a runnable experimental vertical slice, **not completion of the full req
 platform**. Priority next work: proper B-Rep backend; strict end-to-end schema
 validation; atomic non-scene idempotency; scoped locks and replay/merge APIs; bounded
 repair execution; job isolation/admission control; comprehensive GLB validation;
-viewer measurements/orthographic/annotation rendering; full browser and fmt/clippy
+full browser acceptance of measurements/orthographic/annotation rendering; fmt/clippy
 gates. The 105-item matrix deliberately leaves incomplete features unverified.

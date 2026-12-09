@@ -94,8 +94,8 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 88 | Uncertainty and risk heatmap | NOT_STARTED | No implemented acceptance path. |
 | 89 | Interactive zero-install web review bundle | EXPERIMENTAL | Local bundle/server implemented; browser automation blocked. |
 | 90 | 360-degree turntable and exploded-view videos | NOT_STARTED | No implemented acceptance path. |
-| 91 | Interactive cross-section slicer | EXPERIMENTAL | Z-axis clipping only; browser acceptance blocked. |
-| 92 | 3D spatial pins and markup | EXPERIMENTAL | Annotation persistence/schema and MCP retrieval tested; browser pin acceptance blocked. |
+| 91 | Interactive cross-section slicer | EXPERIMENTAL | Z-axis clipping, perspective/orthographic cameras; arbitrary slicing absent. Browser acceptance blocked. |
+| 92 | 3D spatial pins and markup | EXPERIMENTAL | Annotation persistence and MCP retrieval tested; markers reload by exact asset/version. Pure coordinate tests pass; browser acceptance blocked. |
 | 93 | Pin-to-AI targeted revision loop | EXPERIMENTAL | Rust annotation/revision test and MCP retrieval; no autonomous interpretation engine. |
 | 94 | Side-by-side visual and geometric diff | EXPERIMENTAL | Semantic diff library; no visual comparison. |
 | 95 | Automated 2D engineering blueprints | NOT_STARTED | No implemented acceptance path. |

@@ -110,6 +110,14 @@ impl Engine {
                 if manifest.scene_version != ann.scene_version || !ann.position.value.iter().all(|v| v.is_finite()) || ann.text.is_empty() || ann.text.chars().count() > 4000 || ann.position.frame != "world" || ann.entity_id.as_ref().is_some_and(|id| !manifest.parts.iter().any(|p| &p.entity_id == id)) {
                     return Err(SplendorError::invalid_argument("Annotation must reference this asset's exact version, world frame, and entity"));
                 }
+                if let Some(unit) = ann.position.unit.as_deref() {
+                    if unit != manifest.units.length.as_str() {
+                        return Err(SplendorError::invalid_argument("Annotation position unit must match the pinned asset length unit"));
+                    }
+                }
+                if ann.normal.is_some_and(|n| !n.iter().all(|v| v.is_finite()) || n.iter().map(|v| v*v).sum::<f64>() < 1e-20) {
+                    return Err(SplendorError::invalid_argument("Annotation normal must be finite and nonzero"));
+                }
                 if persist { self.store.save_annotation(&ann)?; }
                 encode(ann)?
             }

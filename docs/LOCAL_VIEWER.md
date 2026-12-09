@@ -118,3 +118,28 @@ No asset, annotation, or telemetry leaves the machine unless the user explicitly
 ## 9. Definition of done
 
 A viewer release is complete when a locally generated review bundle opens through the printed localhost URL; the user can inspect and select parts; metadata and validation findings match the bundle; an annotation can be saved and retrieved by an agent; no network request to an external service is required; and automated browser tests verify the workflow.
+
+## Experimental review controls (implementation update)
+
+The current local viewer includes a Perspective/Orthographic toggle, camera presets,
+hide/isolate/show controls, and a two-point **Measure** mode. In measurement mode,
+double-click two visible, unclipped surface points. The readout reports straight-line
+world distance and signed ΔX/ΔY/ΔZ in the manifest length unit; this is NOT a surface
+geodesic, minimum clearance, or wall-thickness measurement. Clear measurement removes
+its temporary markers and line. Measurements are review-only and are not persisted.
+
+Outside measurement mode, double-click a surface, enter feedback, and save it. Saved
+pins reload only for the exact `asset_id` and `scene_version`; their text is inserted
+as DOM text, never HTML. Amber markers indicate unresolved pins and green markers
+resolved pins. Pending feedback uses a pink marker. Markers are drawn over the model
+for discoverability and do not prove line-of-sight. Selecting an annotation entry
+centers the orbit target at its position. Existing annotations are read-only here;
+status editing and approval/release locking are not implemented.
+
+Review coordinates are restored from glTF meters/+Y into the document unit/+Z before
+picking, measurement, and marker placement. Annotation writes with an explicit length
+unit MUST match the pinned manifest unit (omitted units inherit it). Other-unit stored
+pins can be displayed using an explicit conversion; unsupported units are not guessed.
+Pure unit/measurement/projection tests and strict TypeScript checking run locally and
+in the viewer CI job. Interactive browser acceptance is still blocked in the sandbox
+by Chromium's missing `libnspr4.so`; these controls are not marked VERIFIED.

@@ -14,6 +14,13 @@ fn mechanical_enclosure_review_revision_and_recovery() {
     let verification=splendor_export::verify_exported_bytes("enclosure",splendor_export::ExportFormat::Glb,&glb,&splendor_core::sha256_hex(&glb));
     assert!(verification.valid);assert!(verification.parsed_triangle_count>100);
     let annotation=json!({"annotation_id":"ann_lid_revision","asset_id":asset,"scene_version":version,"created_at":"2026-12-09T00:00:00Z","position":{"value":[0,0,33],"unit":"mm","frame":"world"},"entity_id":"removable_lid","text":"Raise the lid by 2 mm for review","status":"open"});
+    let mut wrong_unit = annotation.clone();
+    wrong_unit["annotation_id"] = json!("ann_wrong_unit");
+    wrong_unit["position"]["unit"] = json!("m");
+    assert!(engine.invoke("viewer.annotation.create",json!({"annotation":wrong_unit})).error.is_some());
+    let mut wrong_version = annotation.clone();
+    wrong_version["scene_version"] = json!("scene_v99999");
+    assert!(engine.invoke("viewer.annotation.create",json!({"annotation":wrong_version})).error.is_some());
     let r=engine.invoke("viewer.annotation.create",json!({"annotation":annotation}));assert!(r.error.is_none(),"{:?}",r.error);
     let listed=engine.invoke("viewer.annotation.list",json!({"asset_id":asset}));assert_eq!(listed.data.unwrap().as_array().unwrap().len(),1);
     let args=json!({"request_id":"revision_lid_001","scene_id":"mechanical_enclosure","expected_scene_version":version,"operation_id":"operation_lid_001","entity_id":"removable_lid","transform":{"translation":[0,0,33.5],"rotation":[0,0,0,1],"scale":[1,1,1]}});

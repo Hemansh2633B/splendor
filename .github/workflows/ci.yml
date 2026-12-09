@@ -19,6 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci && npm run build
+      - run: npm ci && npm test && npm run typecheck && npm run build
         working-directory: viewer
       - run: git diff --exit-code -- viewer/bundle
