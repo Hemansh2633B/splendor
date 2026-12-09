@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://splendor.local/schemas/qa-finding.schema.json",
+  "title": "Splendor QA finding",
+  "type": "object",
+  "required": ["finding_id", "scene_version", "check_id", "status", "severity", "message"],
+  "properties": {
+    "finding_id": {"type": "string", "minLength": 1},
+    "scene_version": {"type": "string", "minLength": 1},
+    "check_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["PASS", "WARN", "FAIL", "NOT_RUN", "NOT_APPLICABLE", "INCONCLUSIVE"]},
+    "severity": {"enum": ["info", "low", "medium", "high", "critical"]},
+    "message": {"type": "string", "minLength": 1},
+    "entity_ids": {"type": "array", "items": {"type": "string"}},
+    "location": {"type": ["object", "null"]},
+    "measured_value": {},
+    "expected_value": {},
+    "tolerance": {},
+    "method": {"type": "string"},
+    "backend": {"type": "string"},
+    "backend_version": {"type": "string"},
+    "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "repair_hints": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
