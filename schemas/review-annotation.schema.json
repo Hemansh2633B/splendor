@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://splendor.local/schemas/review-annotation.schema.json",
+  "title": "Splendor spatial review annotation",
+  "type": "object",
+  "required": ["annotation_id", "asset_id", "scene_version", "created_at", "position", "text", "status"],
+  "properties": {
+    "annotation_id": {"type": "string", "minLength": 1},
+    "asset_id": {"type": "string", "minLength": 1},
+    "scene_version": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "format": "date-time"},
+    "author_id": {"type": ["string", "null"]},
+    "position": {
+      "type": "object",
+      "required": ["value", "frame"],
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "unit": {"type": "string"},
+        "frame": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "normal": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "camera_pose": {"type": "object"},
+    "entity_id": {"type": ["string", "null"]},
+    "topology_ref": {"type": ["object", "null"]},
+    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "category": {
+      "enum": ["geometry", "dimension", "material", "assembly", "visual", "other"]
+    },
+    "severity": {"enum": ["info", "low", "medium", "high"]},
+    "status": {"enum": ["open", "acknowledged", "resolved", "rejected"]},
+    "linked_operation_id": {"type": ["string", "null"]},
+    "resolution_note": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}
