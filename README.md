@@ -46,7 +46,7 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
            +----> local review bundle
                         |
                         v
-              http://127.0.0.1:<port>
+              http://127.0.0.1:PORT/viewer/ASSET_ID
                  browser viewer
                         |
                         v
