@@ -1,0 +1,20 @@
+[package]
+authors = ["Aaronepower <theaaronepower@gmail.com>"]
+description = "A safe, reliable implementation of remove_dir_all for Windows"
+include = ["Cargo.toml", "LICENCE-APACHE", "LICENCE-MIT", "src/**/*", "README.md"]
+license = "MIT/Apache-2.0"
+name = "remove_dir_all"
+readme = "README.md"
+repository = "https://github.com/XAMPPRocky/remove_dir_all.git"
+version = "0.5.3"
+keywords = ["utility", "filesystem", "remove_dir", "windows"]
+categories = ["filesystem"]
+autobenches = false
+autotests = false
+autoexamples = false
+
+[target]
+
+[target."cfg(windows)"]
+
+[target."cfg(windows)".dependencies]

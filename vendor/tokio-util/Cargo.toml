@@ -1,0 +1,60 @@
+[package]
+name = "tokio-util"
+version = "0.7.20"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Tokio Contributors <team@tokio.rs>"]
+license = "MIT"
+repository = "https://github.com/tokio-rs/tokio"
+homepage = "https://tokio.rs"
+description = "Additional utilities for working with Tokio.\n"
+categories = ["asynchronous"]
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs", "--cfg", "tokio_unstable"]
+rustc-args = ["--cfg", "docsrs", "--cfg", "tokio_unstable"]
+
+[package.metadata.playground]
+features = ["full"]
+
+[features]
+default = []
+full = ["codec", "compat", "io-util", "time", "net", "rt", "join-map"]
+net = ["tokio/net"]
+compat = ["futures-io"]
+codec = ["libc"]
+time = ["tokio/time", "slab"]
+io = []
+io-util = ["io", "tokio/rt", "tokio/io-util"]
+rt = ["tokio/rt", "tokio/sync", "futures-util"]
+join-map = ["rt", "hashbrown"]
+__docs_rs = ["futures-util"]
+
+[dependencies]
+tokio = { version = "1.51.0", features = ["sync"] }
+bytes = "1.5.0"
+futures-core = "0.3.0"
+futures-sink = "0.3.0"
+futures-io = { version = "0.3.0", optional = true }
+futures-util = { version = "0.3.0", optional = true }
+pin-project-lite = "0.2.11"
+slab = { version = "0.4.4", optional = true }
+tracing = { version = "0.1.29", default-features = false, features = ["std"], optional = true }
+hashbrown = { version = "0.15.0", default-features = false, optional = true }
+
+[target]
+
+[target."cfg(unix)"]
+
+[target."cfg(unix)".dependencies]
+libc = { version = "0.2.168", optional = true }
+
+[target."cfg(loom)"]

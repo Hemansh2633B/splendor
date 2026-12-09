@@ -1,0 +1,42 @@
+[package]
+name = "portable-atomic-util"
+version = "0.2.8"
+edition = "2018"
+rust-version = "1.36"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/taiki-e/portable-atomic-util"
+keywords = ["atomic"]
+categories = ["concurrency", "data-structures", "embedded", "no-std"]
+exclude = ["/.*", "/tools"]
+description = "Synchronization primitives built with portable-atomic.\n"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
+
+[package.metadata.cargo_check_external_types]
+allowed_external_types = ["serde_core::*"]
+
+[lib]
+doc-scrape-examples = false
+
+[features]
+default = []
+std = ["alloc"]
+alloc = []
+
+[dependencies]
+portable-atomic = { version = "1.5.1", default-features = false, features = ["require-cas"] }
+serde = { version = "1.0.60", default-features = false, optional = true }
+
+[profile]
+
+[profile.release]
+debug = true

@@ -1,0 +1,34 @@
+[package]
+name = "splendor-operations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+glam = { workspace = true }
+rustc-hash = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+splendor-core = { workspace = true }
+splendor-export = { workspace = true }
+splendor-jobs = { workspace = true }
+splendor-kernel = { workspace = true }
+splendor-kernel-brep = { workspace = true }
+splendor-kernel-mesh = { workspace = true }
+splendor-kernel-sdf = { workspace = true }
+splendor-protocol = { workspace = true }
+splendor-qa = { workspace = true }
+splendor-render = { workspace = true }
+splendor-scene = { workspace = true }
+splendor-security = { workspace = true }
+splendor-spatial = { workspace = true }
+splendor-storage = { workspace = true }
+tokio = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

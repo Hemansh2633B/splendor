@@ -1,5 +1,8 @@
 # Local web viewer
 
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. Purpose and boundary
 
 The viewer is a required local webpage for inspecting completed models. It is not the modeling engine and is not the primary authoring interface. It must open a generated review bundle without requiring Blender, CAD software, a cloud account, or uploading the model to an external service.

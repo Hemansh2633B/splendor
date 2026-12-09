@@ -1,0 +1,54 @@
+[package]
+name = "cc"
+version = "1.13.0"
+edition = "2021"
+rust-version = "1.65.0"
+description = "A build-time dependency for Cargo build scripts to assist in invoking the native\nC compiler to compile native C code into a static archive to be linked into Rust\ncode.\n"
+documentation = "https://docs.rs/cc"
+readme = "README.md"
+homepage = "https://github.com/rust-lang/cc-rs"
+repository = "https://github.com/rust-lang/cc-rs"
+license = "MIT OR Apache-2.0"
+keywords = ["build-dependencies"]
+categories = ["development-tools::build-utils"]
+exclude = ["/.github", "src/bin", "tests"]
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dependencies]
+find-msvc-tools = { version = "0.1.17" }
+jobserver = { version = "0.1.32", default-features = false, optional = true }
+shlex = "2.0.1"
+
+[target]
+
+[target."cfg(unix)"]
+
+[target."cfg(unix)".dependencies]
+libc = { version = "0.2.168", default-features = false, optional = true }
+
+[features]
+compile-commands = []
+jobserver = []
+parallel = ["dep:jobserver", "dep:libc"]
+
+[patch]
+
+[patch.crates-io]
+
+[patch.crates-io.cc]
+path = "."
+
+[profile]
+
+[profile.release]
+opt-level = 3
+lto = true

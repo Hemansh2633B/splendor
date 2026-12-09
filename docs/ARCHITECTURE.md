@@ -1,5 +1,8 @@
 # System architecture
 
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. Design overview
 
 Use a modular, headless runtime with a stable control plane and replaceable geometry backends. The geometry engine is a library/service boundary, not a GUI application. The local viewer is a separate client that consumes review artifacts and a narrow local review API.

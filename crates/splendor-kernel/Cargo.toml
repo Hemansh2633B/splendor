@@ -1,0 +1,16 @@
+[package]
+name = "splendor-kernel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glam = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+splendor-core = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

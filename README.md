@@ -4,7 +4,7 @@
 
 Splendor is specified as a machine-operated 3D modeling environment. Its primary users are autonomous agents and orchestration systems—not people operating a traditional DCC interface. Agents create, inspect, revise, validate, version, and export models through deterministic tools and structured data. A lightweight local webpage provides a zero-install way for people to inspect completed work and leave spatial feedback.
 
-> **Project status: documentation baseline.** This repository was empty when this specification was created. The documents describe the intended architecture and acceptance criteria; they do not claim that any feature or runtime is implemented.
+> **Project status: experimental Rust implementation.** A headless mechanical-enclosure recipe, immutable scene storage, mesh booleans, QA, GLB review bundles, native MCP stdio, and a bundled local viewer now run. This is not completion of the full product specification. See [run instructions and exact limitations](docs/IMPLEMENTATION.md) and the [105-feature status matrix](docs/FEATURE_STATUS.md).
 
 ## Product contract
 

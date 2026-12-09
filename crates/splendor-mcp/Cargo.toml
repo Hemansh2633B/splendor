@@ -1,0 +1,12 @@
+[package]
+name = "splendor-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+rmcp.workspace = true
+serde_json.workspace = true
+splendor-operations.workspace = true
+splendor-protocol.workspace = true
+
+tokio.workspace = true

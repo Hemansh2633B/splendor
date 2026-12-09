@@ -1,5 +1,8 @@
 # Quality assurance, diagnostics, and export
 
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. QA contract
 
 Quality assurance is a machine-readable pipeline, not a single pass/fail score. Each check reports its method, input scene version, prerequisites, tolerances, backend version, result, affected entities, and limitations.

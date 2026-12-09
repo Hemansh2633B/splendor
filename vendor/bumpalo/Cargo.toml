@@ -1,0 +1,41 @@
+[package]
+authors = ["Nick Fitzgerald <fitzgen@gmail.com>"]
+categories = ["memory-management", "rust-patterns", "no-std"]
+description = "A fast bump allocation arena for Rust."
+documentation = "https://docs.rs/bumpalo"
+keywords = ["arena", "bump", "allocator"]
+edition = "2021"
+exclude = ["/.github/*", "/benches", "/tests", "valgrind.supp", "bumpalo.png"]
+license = "MIT OR Apache-2.0"
+name = "bumpalo"
+readme = "README.md"
+repository = "https://github.com/fitzgen/bumpalo"
+rust-version = "1.71.1"
+version = "3.20.4"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lib]
+path = "src/lib.rs"
+bench = false
+
+[dependencies]
+allocator-api2 = { version = "0.2.8", default-features = false, optional = true }
+serde = { version = "1.0.171", optional = true }
+
+[features]
+default = []
+collections = []
+boxed = []
+allocator_api = []
+std = []
+serde = ["dep:serde"]
+bench_allocator_api = ["allocator_api"]

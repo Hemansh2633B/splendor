@@ -1,0 +1,31 @@
+[package]
+name = "tokio-macros"
+version = "2.7.2"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Tokio Contributors <team@tokio.rs>"]
+license = "MIT"
+repository = "https://github.com/tokio-rs/tokio"
+homepage = "https://tokio.rs"
+description = "Tokio's proc macros.\n"
+categories = ["asynchronous"]
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lib]
+proc-macro = true
+
+[features]
+
+[dependencies]
+proc-macro2 = "1.0.60"
+quote = "1"
+syn = { version = "3.0", features = ["full"] }

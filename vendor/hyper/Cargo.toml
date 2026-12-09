@@ -1,0 +1,84 @@
+[package]
+name = "hyper"
+version = "1.13.1"
+description = "A protective and efficient HTTP library for all."
+readme = "README.md"
+homepage = "https://hyper.rs"
+documentation = "https://docs.rs/hyper"
+repository = "https://github.com/hyperium/hyper"
+license = "MIT"
+authors = ["Sean McArthur <sean@seanmonstar.com>"]
+keywords = ["http", "hyper", "hyperium"]
+categories = ["network-programming", "web-programming::http-client", "web-programming::http-server"]
+edition = "2021"
+rust-version = "1.63"
+include = ["Cargo.toml", "LICENSE", "src/**/*"]
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+features = ["ffi", "full", "tracing"]
+rustdoc-args = ["--cfg", "hyper_unstable_ffi", "--cfg", "hyper_unstable_tracing"]
+
+[package.metadata.playground]
+features = ["full"]
+
+[package.metadata.capi]
+
+[package.metadata.capi.header]
+generation = false
+subdirectory = false
+
+[package.metadata.capi.install]
+
+[package.metadata.capi.install.include]
+
+[[package.metadata.capi.install.include.asset]]
+from = "capi/include/hyper.h"
+
+[dependencies]
+bytes = "1.2"
+http = "1"
+http-body = "1"
+tokio = { version = "1", features = ["sync"] }
+atomic-waker = { version = "1.1.2", optional = true }
+futures-channel = { version = "0.3", optional = true }
+futures-core = { version = "0.3.31", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
+h2 = { version = "0.4.16", optional = true }
+http-body-util = { version = "0.1", optional = true }
+httparse = { version = "1.9", optional = true }
+httpdate = { version = "1.0", optional = true }
+itoa = { version = "1", optional = true }
+pin-project-lite = { version = "0.2.4", optional = true }
+smallvec = { version = "1.12", features = ["const_generics", "const_new"], optional = true }
+tracing = { version = "0.1", default-features = false, features = ["std"], optional = true }
+want = { version = "0.3.2", optional = true }
+
+[features]
+default = []
+full = ["client", "http1", "http2", "server"]
+http1 = ["dep:atomic-waker", "dep:futures-core", "dep:httparse", "dep:itoa"]
+http2 = ["dep:atomic-waker", "dep:futures-channel", "dep:futures-core", "dep:h2"]
+client = ["dep:want", "dep:pin-project-lite", "dep:smallvec"]
+server = ["dep:httpdate", "dep:pin-project-lite", "dep:smallvec"]
+ffi = ["dep:http-body-util", "dep:futures-util"]
+capi = []
+tracing = ["dep:tracing"]
+__deny_warnings = []
+nightly = []
+
+[profile]
+
+[profile.release]
+codegen-units = 1
+incremental = false
+
+[profile.bench]
+codegen-units = 1
+incremental = false

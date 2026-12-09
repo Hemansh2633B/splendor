@@ -1,0 +1,28 @@
+[package]
+name = "futures-task"
+version = "0.3.34"
+edition = "2018"
+rust-version = "1.71"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rust-lang/futures-rs"
+homepage = "https://rust-lang.github.io/futures-rs"
+description = "Tools for working with tasks.\n"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["std"]
+std = ["alloc"]
+alloc = []
+unstable = []
+cfg-target-has-atomic = []
+
+[dependencies]

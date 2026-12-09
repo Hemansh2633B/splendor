@@ -1,0 +1,109 @@
+[package]
+name = "tokio"
+version = "1.54.1"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Tokio Contributors <team@tokio.rs>"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/tokio-rs/tokio"
+homepage = "https://tokio.rs"
+description = "An event-driven, non-blocking I/O platform for writing asynchronous I/O\nbacked applications.\n"
+categories = ["asynchronous", "network-programming"]
+keywords = ["io", "async", "non-blocking", "futures"]
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs", "--cfg", "tokio_unstable"]
+rustc-args = ["--cfg", "tokio_unstable"]
+
+[package.metadata.playground]
+features = ["full", "test-util"]
+
+[package.metadata.cargo_check_external_types]
+allowed_external_types = ["bytes::buf::buf_impl::Buf", "bytes::buf::buf_mut::BufMut", "tokio_macros::*"]
+
+[features]
+default = []
+full = ["fs", "io-util", "io-std", "macros", "net", "parking_lot", "process", "rt", "rt-multi-thread", "signal", "sync", "time"]
+fs = []
+io-util = ["bytes"]
+io-std = []
+macros = ["tokio-macros"]
+net = ["libc", "mio/os-poll", "mio/os-ext", "mio/net", "socket2"]
+process = ["bytes", "libc", "mio/os-poll", "mio/os-ext", "mio/net", "signal-hook-registry"]
+rt = []
+rt-multi-thread = ["rt"]
+signal = ["libc", "mio/os-poll", "mio/net", "mio/os-ext", "signal-hook-registry"]
+sync = []
+test-util = ["rt", "sync", "time"]
+time = []
+io-uring = ["dep:io-uring", "libc", "mio/os-poll", "mio/os-ext", "dep:slab"]
+taskdump = ["dep:backtrace"]
+schedule-latency = []
+
+[dependencies]
+tokio-macros = { version = "~2.7.0", optional = true }
+pin-project-lite = "0.2.11"
+bytes = { version = "1.2.1", optional = true }
+mio = { version = "1.2.0", optional = true, default-features = false }
+parking_lot = { version = "0.12.0", optional = true }
+
+[target]
+
+[target."cfg(any(not(target_family = \"wasm\"), target_os = \"emscripten\", all(target_os = \"wasi\", not(target_env = \"p1\"))))"]
+
+[target."cfg(any(not(target_family = \"wasm\"), target_os = \"emscripten\", all(target_os = \"wasi\", not(target_env = \"p1\"))))".dependencies]
+socket2 = { version = "0.6.3", optional = true, features = ["all"] }
+
+[target."cfg(tokio_unstable)"]
+
+[target."cfg(tokio_unstable)".dependencies]
+tracing = { version = "0.1.29", default-features = false, features = ["std"], optional = true }
+
+[target."cfg(all(tokio_unstable, target_os = \"linux\"))"]
+
+[target."cfg(all(tokio_unstable, target_os = \"linux\"))".dependencies]
+io-uring = { version = "0.7.11", default-features = false, optional = true }
+libc = { version = "0.2.168", optional = true }
+mio = { version = "1.2.0", default-features = false, features = ["os-poll", "os-ext"], optional = true }
+slab = { version = "0.4.9", optional = true }
+backtrace = { version = "0.3.58", optional = true }
+
+[target."cfg(unix)"]
+
+[target."cfg(unix)".dependencies]
+libc = { version = "0.2.168", optional = true }
+signal-hook-registry = { version = "1.1.1", optional = true }
+
+[target."cfg(target_os = \"wasi\")"]
+
+[target."cfg(target_os = \"wasi\")".dependencies]
+libc = { version = "0.2.168", optional = true }
+
+[target."cfg(all(unix, not(target_os = \"emscripten\")))"]
+
+[target."cfg(windows)"]
+
+[target."cfg(windows)".dependencies]
+
+[target."cfg(not(target_family = \"wasm\"))"]
+
+[target."cfg(any(not(target_family = \"wasm\"), target_os = \"emscripten\"))"]
+
+[target."cfg(not(all(target_family = \"wasm\", target_os = \"unknown\")))"]
+
+[target."cfg(all(target_family = \"wasm\", target_os = \"unknown\"))"]
+
+[target."cfg(target_os = \"freebsd\")"]
+
+[target."cfg(loom)"]
+
+[target."cfg(all(tokio_unstable, target_has_atomic = \"64\"))"]

@@ -1,0 +1,19 @@
+[package]
+name = "splendor-qa"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+splendor-core = { workspace = true }
+splendor-kernel = { workspace = true }
+splendor-kernel-mesh = { workspace = true }
+splendor-scene = { workspace = true }
+splendor-spatial = { workspace = true }
+
+[lints]
+workspace = true

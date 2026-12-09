@@ -1,5 +1,8 @@
 # AI tool protocol
 
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. Protocol principles
 
 The protocol is designed for autonomous tool selection and iterative construction. Tools must be small enough to compose, explicit enough to validate, and predictable enough to replay.

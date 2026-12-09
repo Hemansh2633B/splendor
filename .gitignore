@@ -1,0 +1,15 @@
+# Rust build artifacts
+/target/
+
+# Viewer Node dependencies (viewer/dist is tracked for zero-install offline startup)
+/viewer/node_modules/
+
+# Local runtime workspaces & temporary test artifacts
+/.splendor-data/
+/tmp-workspace/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+Unselected files/
+
+/.splendor/

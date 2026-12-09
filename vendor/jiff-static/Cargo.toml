@@ -1,0 +1,36 @@
+[package]
+name = "jiff-static"
+version = "1.1.1"
+authors = ["Andrew Gallant <jamslam@gmail.com>"]
+license = "Unlicense OR MIT"
+homepage = "https://github.com/BurntSushi/jiff/tree/master/crates/jiff-static"
+repository = "https://github.com/BurntSushi/jiff"
+documentation = "https://docs.rs/jiff-tzdb"
+description = "Create static TimeZone values for Jiff (useful in core-only environments)."
+categories = ["date-and-time"]
+keywords = ["date", "time", "static", "zone", "iana"]
+workspace = "../.."
+include = ["/src/**/*.rs", "COPYING", "LICENSE-MIT", "UNLICENSE"]
+edition = "2024"
+rust-version = "1.85"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[lib]
+name = "jiff_static"
+bench = false
+proc-macro = true
+
+[features]
+default = []
+tzdb = ["dep:jiff-tzdb"]
+tz-fat = []
+perf-inline = []
+
+[dependencies]
+jcore = { package = "jiff-core", version = "1.1.1" }
+jiff-tzdb = { version = "1.0.0", optional = true }
+proc-macro2 = "1.0.93"
+quote = "1.0.38"
+syn = "3.0.3"

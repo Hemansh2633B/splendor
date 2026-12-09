@@ -1,0 +1,14 @@
+[package]
+name = "splendor-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+splendor-operations.workspace = true
+splendor-mcp.workspace = true
+splendor-api.workspace = true
+splendor-security.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+axum.workspace = true

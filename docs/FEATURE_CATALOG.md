@@ -2,7 +2,7 @@
 
 ## Status legend
 
-Every capability below is part of the requested target scope. **None is claimed implemented by this documentation commit.** The phase column maps each requirement to the proposed roadmap:
+Every capability below is part of the requested target scope. **Current implementation evidence is tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md).** Specifications below remain target requirements, not implementation claims. The phase column maps each requirement to the proposed roadmap:
 
 - **P1** — first agent-to-model-to-viewer vertical slice;
 - **P2** — robust parametric and spatial modeling;

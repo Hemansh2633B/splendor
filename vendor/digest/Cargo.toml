@@ -1,0 +1,42 @@
+[package]
+name = "digest"
+version = "0.11.3"
+authors = ["RustCrypto Developers"]
+edition = "2024"
+rust-version = "1.85"
+documentation = "https://docs.rs/digest"
+readme = "README.md"
+repository = "https://github.com/RustCrypto/traits"
+license = "MIT OR Apache-2.0"
+keywords = ["digest", "crypto", "hash"]
+categories = ["cryptography", "no-std"]
+description = "Traits for cryptographic hash functions and message authentication codes"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dependencies]
+common = { version = "0.2", package = "crypto-common" }
+block-buffer = { version = "0.12", optional = true }
+blobby = { version = "0.4", optional = true }
+const-oid = { version = "0.10", optional = true }
+ctutils = { version = "0.4", optional = true }
+zeroize = { version = "1.7", optional = true, default-features = false }
+
+[features]
+default = ["block-api"]
+alloc = []
+block-api = ["dep:block-buffer"]
+dev = ["blobby"]
+getrandom = ["common/getrandom", "rand_core"]
+mac = ["dep:ctutils"]
+rand_core = ["common/rand_core"]
+oid = ["dep:const-oid"]
+zeroize = ["dep:zeroize", "block-buffer?/zeroize"]

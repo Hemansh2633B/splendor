@@ -1,0 +1,42 @@
+[package]
+name = "serde"
+version = "1.0.230"
+authors = ["Erick Tryzelaar <erick.tryzelaar@gmail.com>", "David Tolnay <dtolnay@gmail.com>"]
+build = "build.rs"
+categories = ["encoding", "no-std", "no-std::no-alloc"]
+description = "A generic serialization/deserialization framework"
+documentation = "https://docs.rs/serde"
+edition = "2021"
+homepage = "https://serde.rs"
+keywords = ["serde", "serialization", "no_std"]
+license = "MIT OR Apache-2.0"
+readme = "crates-io.md"
+repository = "https://github.com/serde-rs/serde"
+rust-version = "1.71"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.playground]
+features = ["derive", "rc"]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+features = ["derive", "rc", "unstable"]
+targets = ["x86_64-unknown-linux-gnu"]
+rustdoc-args = ["--generate-link-to-definition", "--generate-macro-expansion", "--extern-html-root-url=core=https://doc.rust-lang.org", "--extern-html-root-url=alloc=https://doc.rust-lang.org", "--extern-html-root-url=std=https://doc.rust-lang.org"]
+
+[dependencies]
+serde_core = { version = "=1.0.230", default-features = false, features = ["result"] }
+serde_derive = { version = "1", optional = true }
+
+[features]
+default = ["std"]
+derive = ["serde_derive"]
+std = ["serde_core/std"]
+unstable = ["serde_core/unstable"]
+alloc = ["serde_core/alloc"]
+rc = ["serde_core/rc"]

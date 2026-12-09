@@ -1,0 +1,39 @@
+[package]
+name = "sha2"
+version = "0.11.3"
+authors = ["RustCrypto Developers"]
+edition = "2024"
+rust-version = "1.88"
+documentation = "https://docs.rs/sha2"
+repository = "https://github.com/RustCrypto/hashes"
+license = "MIT OR Apache-2.0"
+keywords = ["sha2", "hash", "digest"]
+categories = ["cryptography", "no-std"]
+description = "Pure Rust implementation of the SHA-2 hash function family\nincluding SHA-224, SHA-256, SHA-384, and SHA-512.\n"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dependencies]
+digest = "0.11"
+cfg-if = "1"
+
+[target]
+
+[target."cfg(any(target_arch = \"aarch64\", target_arch = \"x86_64\", target_arch = \"x86\"))"]
+
+[target."cfg(any(target_arch = \"aarch64\", target_arch = \"x86_64\", target_arch = \"x86\"))".dependencies]
+cpufeatures = "0.3"
+
+[features]
+default = ["alloc", "oid"]
+alloc = ["digest/alloc"]
+zeroize = ["digest/zeroize"]
+oid = ["digest/oid"]

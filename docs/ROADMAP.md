@@ -1,5 +1,8 @@
 # Delivery roadmap
 
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. Planning rule
 
 The 105-item feature catalog is a target capability map, not an instruction to implement every subsystem before the first usable release. Splendor should be delivered as vertical slices with stable interfaces. Prioritize a working agent-to-model-to-local-viewer loop, then extend geometry and automation.

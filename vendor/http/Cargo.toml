@@ -1,0 +1,24 @@
+[package]
+name = "http"
+version = "1.6.0"
+readme = "README.md"
+documentation = "https://docs.rs/http"
+repository = "https://github.com/hyperium/http"
+license = "MIT OR Apache-2.0"
+authors = ["Alex Crichton <alex@alexcrichton.com>", "Carl Lerche <me@carllerche.com>", "Sean McArthur <sean@seanmonstar.com>"]
+description = "A set of types for representing HTTP requests and responses.\n"
+keywords = ["http"]
+categories = ["web-programming"]
+edition = "2021"
+rust-version = "1.57.0"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+bytes = "1"
+itoa = "1"
