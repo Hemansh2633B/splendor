@@ -1,0 +1,21 @@
+[package]
+name = "splendor-export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+glam = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+splendor-core = { workspace = true }
+splendor-kernel = { workspace = true }
+splendor-scene = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+splendor-kernel-mesh.workspace = true

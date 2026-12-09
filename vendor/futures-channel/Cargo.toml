@@ -1,0 +1,32 @@
+[package]
+name = "futures-channel"
+version = "0.3.34"
+edition = "2018"
+rust-version = "1.71"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rust-lang/futures-rs"
+homepage = "https://rust-lang.github.io/futures-rs"
+description = "Channels for asynchronous communication using futures-rs.\n"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = ["std"]
+std = ["alloc", "futures-core/std"]
+alloc = ["futures-core/alloc"]
+sink = ["futures-sink"]
+unstable = []
+cfg-target-has-atomic = []
+
+[dependencies]
+futures-core = { version = "0.3.34", default-features = false }
+futures-sink = { version = "0.3.34", default-features = false, optional = true }

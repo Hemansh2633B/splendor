@@ -1,0 +1,16 @@
+[package]
+name = "splendor-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glam = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+splendor-core = { workspace = true }
+splendor-kernel = { workspace = true }
+splendor-scene = { workspace = true }
+
+[lints]
+workspace = true

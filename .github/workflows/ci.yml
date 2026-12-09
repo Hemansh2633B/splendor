@@ -1,0 +1,24 @@
+name: Rust and viewer quality gates
+on: [push, pull_request]
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo check --workspace --offline
+      - run: cargo test --workspace --offline
+      - run: cargo clippy --workspace --all-targets --all-features --offline -- -D warnings
+  viewer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && npm run typecheck && npm run build
+        working-directory: viewer
+      - run: git diff --exit-code -- viewer/bundle

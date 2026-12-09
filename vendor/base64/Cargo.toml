@@ -1,0 +1,37 @@
+[package]
+name = "base64"
+version = "0.23.1"
+authors = ["Marshall Pierce <marshall@mpierce.org>"]
+description = "encodes and decodes base64 as bytes or utf8"
+repository = "https://github.com/marshallpierce/rust-base64"
+documentation = "https://docs.rs/base64"
+readme = "README.md"
+keywords = ["base64", "utf8", "encode", "decode", "no_std"]
+categories = ["encoding"]
+license = "MIT OR Apache-2.0"
+edition = "2021"
+rust-version = "1.71.0"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--generate-link-to-definition"]
+
+[features]
+default = ["std", "simd-unsafe"]
+alloc = []
+std = ["alloc"]
+simd-unsafe = []
+
+[profile]
+
+[profile.bench]
+debug = true
+
+[profile.test]
+opt-level = 3

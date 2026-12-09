@@ -1,5 +1,11 @@
 # Quality assurance, diagnostics, and export
 
+For current GLB/STL/OBJ and experimental STEP/IGES/3MF/FBX/USDA profiles, file locations, units, and losses, see [FILE_FORMATS.md](FILE_FORMATS.md). The format table below describes target scope; it is not a support matrix.
+
+
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. QA contract
 
 Quality assurance is a machine-readable pipeline, not a single pass/fail score. Each check reports its method, input scene version, prerequisites, tolerances, backend version, result, affected entities, and limitations.

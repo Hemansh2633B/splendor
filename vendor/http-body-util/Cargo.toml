@@ -1,0 +1,37 @@
+[package]
+name = "http-body-util"
+version = "0.1.5"
+authors = ["Carl Lerche <me@carllerche.com>", "Lucio Franco <luciofranco14@gmail.com>", "Sean McArthur <sean@seanmonstar.com>"]
+edition = "2018"
+readme = "../README.md"
+documentation = "https://docs.rs/http-body-util"
+repository = "https://github.com/hyperium/http-body"
+license = "MIT"
+description = "Combinators and adapters for HTTP request or response bodies.\n"
+keywords = ["http"]
+categories = ["web-programming"]
+rust-version = "1.61"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = []
+channel = ["dep:tokio"]
+full = ["channel"]
+
+[dependencies]
+bytes = "1"
+futures-core = { version = "0.3", default-features = false }
+http = "1"
+http-body = { version = "1" }
+pin-project-lite = "0.2"
+tokio = { version = "1", features = ["sync"], optional = true }

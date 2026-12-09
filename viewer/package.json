@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --minify --outfile=bundle/viewer.js",
+    "test": "node --test tests/review-math.test.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "@types/three": "^0.183.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.2",
+    "typescript": "5.8.3"
+  }
+}

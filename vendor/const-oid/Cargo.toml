@@ -1,0 +1,32 @@
+[package]
+name = "const-oid"
+version = "0.10.3"
+authors = ["RustCrypto Developers"]
+license = "Apache-2.0 OR MIT"
+description = "Const-friendly implementation of the ISO/IEC Object Identifier (OID) standard\nas defined in ITU X.660, with support for BER/DER encoding/decoding as well as\nno_std + no_alloc (i.e. embedded) support\n"
+documentation = "https://docs.rs/const-oid"
+homepage = "https://github.com/RustCrypto/formats/tree/master/const-oid"
+repository = "https://github.com/RustCrypto/formats"
+categories = ["cryptography", "data-structures", "encoding", "no-std", "parser-implementations"]
+keywords = ["iso", "iec", "itu", "oid"]
+exclude = ["oiddbgen/"]
+readme = "README.md"
+edition = "2024"
+rust-version = "1.85"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+arbitrary = { version = "1.4", optional = true, features = ["derive"] }
+
+[features]
+db = []

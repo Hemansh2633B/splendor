@@ -1,0 +1,84 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/splendor-core",
+    "crates/splendor-security",
+    "crates/splendor-kernel",
+    "crates/splendor-kernel-mesh",
+    "crates/splendor-kernel-brep",
+    "crates/splendor-kernel-sdf",
+    "crates/splendor-scene",
+    "crates/splendor-spatial",
+    "crates/splendor-qa",
+    "crates/splendor-render",
+    "crates/splendor-export",
+    "crates/splendor-storage",
+    "crates/splendor-jobs",
+    "crates/splendor-protocol",
+    "crates/splendor-operations",
+    "crates/splendor-mcp",
+    "crates/splendor-api",
+    "apps/splendor-cli",
+    "apps/splendor-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Hemansh2633B/splendor"
+rust-version = "1.89"
+
+[workspace.dependencies]
+# Internal workspace crates
+splendor-core = { path = "crates/splendor-core" }
+splendor-security = { path = "crates/splendor-security" }
+splendor-kernel = { path = "crates/splendor-kernel" }
+splendor-kernel-mesh = { path = "crates/splendor-kernel-mesh" }
+splendor-kernel-brep = { path = "crates/splendor-kernel-brep" }
+splendor-kernel-sdf = { path = "crates/splendor-kernel-sdf" }
+splendor-scene = { path = "crates/splendor-scene" }
+splendor-spatial = { path = "crates/splendor-spatial" }
+splendor-qa = { path = "crates/splendor-qa" }
+splendor-render = { path = "crates/splendor-render" }
+splendor-export = { path = "crates/splendor-export" }
+splendor-storage = { path = "crates/splendor-storage" }
+splendor-jobs = { path = "crates/splendor-jobs" }
+splendor-operations = { path = "crates/splendor-operations" }
+splendor-protocol = { path = "crates/splendor-protocol" }
+splendor-mcp = { path = "crates/splendor-mcp" }
+splendor-api = { path = "crates/splendor-api" }
+
+# External crates
+anyhow = "1.0"
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query"] }
+base64 = "0.23"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+clipper2-rust = { version = "1.3", default-features = false }
+futures = "0.3"
+glam = { version = "0.29", default-features = false, features = ["std", "serde"] }
+http = "1"
+indexmap = { version = "2", features = ["serde"] }
+manifold-rust = { version = "0.19", default-features = false }
+rayon = "1.10"
+rmcp = { version = "3.12", default-features = false, features = ["server", "macros", "schemars", "transport-io", "client", "base64"] }
+rusqlite = { version = "0.32", default-features = false, features = ["bundled"] }
+rustc-hash = "2.1"
+schemars = { version = "1.0", default-features = false, features = ["derive", "std", "chrono04", "indexmap2"] }
+serde = { version = "1.0", features = ["derive", "rc"] }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2.0"
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-std", "io-util", "fs", "signal"] }
+tokio-stream = { version = "0.1", default-features = false, features = ["sync"] }
+tokio-util = { version = "0.7", default-features = false, features = ["codec", "io"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+tracing = { version = "0.1", default-features = false, features = ["std", "attributes"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+uuid = { version = "1", default-features = false, features = ["v4", "std", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"

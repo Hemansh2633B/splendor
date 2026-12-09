@@ -1,0 +1,30 @@
+[package]
+name = "futures-executor"
+version = "0.3.34"
+edition = "2018"
+rust-version = "1.71"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rust-lang/futures-rs"
+homepage = "https://rust-lang.github.io/futures-rs"
+description = "Executors for asynchronous tasks based on the futures-rs library.\n"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = ["std"]
+std = ["futures-core/std", "futures-task/std", "futures-util/std"]
+thread-pool = ["std"]
+
+[dependencies]
+futures-core = { version = "0.3.34", default-features = false }
+futures-task = { version = "0.3.34", default-features = false }
+futures-util = { version = "0.3.34", default-features = false }

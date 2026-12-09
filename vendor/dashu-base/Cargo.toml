@@ -1,0 +1,28 @@
+[package]
+name = "dashu-base"
+version = "0.5.1"
+authors = ["Jacob Zhong <cmpute@gmail.com>"]
+edition = "2021"
+description = "Common trait definitions and tools for the `dashu` libraries"
+keywords = ["mathematics", "numerics"]
+categories = ["mathematics", "no-std"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/cmpute/dashu"
+homepage = "https://github.com/cmpute/dashu"
+documentation = "https://docs.rs/dashu-base"
+readme = "README.md"
+rust-version = "1.68"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["std"]
+std = []

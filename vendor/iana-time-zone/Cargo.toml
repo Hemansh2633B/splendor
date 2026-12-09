@@ -1,0 +1,41 @@
+[package]
+name = "iana-time-zone"
+description = "get the IANA time zone for the current system"
+version = "0.1.65"
+authors = ["Andrew Straw <strawman@astraw.com>", "Ren\u00e9 Kijewski <rene.kijewski@fu-berlin.de>", "Ryan Lopopolo <rjl@hyperbo.la>"]
+repository = "https://github.com/strawlab/iana-time-zone"
+license = "MIT OR Apache-2.0"
+keywords = ["IANA", "time"]
+categories = ["date-and-time", "internationalization", "os"]
+readme = "README.md"
+edition = "2021"
+rust-version = "1.62.0"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[features]
+fallback = []
+
+[target]
+
+[target."cfg(target_os = \"android\")"]
+
+[target."cfg(target_os = \"android\")".dependencies]
+
+[target."cfg(target_vendor = \"apple\")"]
+
+[target."cfg(target_vendor = \"apple\")".dependencies]
+
+[target."cfg(target_os = \"windows\")"]
+
+[target."cfg(target_os = \"windows\")".dependencies]
+
+[target."cfg(all(target_arch = \"wasm32\", target_os = \"unknown\"))"]
+
+[target."cfg(all(target_arch = \"wasm32\", target_os = \"unknown\"))".dependencies]
+log = "0.4.14"
+
+[target."cfg(target_os = \"haiku\")"]
+
+[target."cfg(target_os = \"haiku\")".dependencies]

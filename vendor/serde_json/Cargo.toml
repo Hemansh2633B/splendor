@@ -1,0 +1,51 @@
+[package]
+name = "serde_json"
+version = "1.0.157"
+categories = ["encoding", "parser-implementations", "no-std"]
+description = "A JSON serialization file format"
+documentation = "https://docs.rs/serde_json"
+edition = "2021"
+keywords = ["json", "serde", "serialization"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/serde-rs/json"
+rust-version = "1.71"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[package.metadata]
+
+[package.metadata.docs]
+
+[package.metadata.docs.rs]
+features = ["preserve_order", "raw_value", "unbounded_depth"]
+targets = ["x86_64-unknown-linux-gnu"]
+rustdoc-args = ["--generate-link-to-definition", "--generate-macro-expansion", "--extern-html-root-url=core=https://doc.rust-lang.org", "--extern-html-root-url=alloc=https://doc.rust-lang.org", "--extern-html-root-url=std=https://doc.rust-lang.org"]
+
+[package.metadata.playground]
+features = ["float_roundtrip", "raw_value", "unbounded_depth"]
+
+[dependencies]
+foldhash = { version = "0.2", optional = true, default-features = false }
+indexmap = { version = "2.2.3", optional = true, default-features = false }
+itoa = "1.0"
+memchr = { version = "2", default-features = false }
+serde_core = { version = "1.0.220", default-features = false }
+zmij = "1.0"
+
+[target]
+
+[target."cfg(any())"]
+
+[target."cfg(any())".dependencies]
+serde = { version = "1.0.220", default-features = false }
+
+[features]
+default = ["std"]
+std = ["memchr/std", "serde_core/std"]
+alloc = ["serde_core/alloc"]
+preserve_order = ["indexmap", "alloc", "dep:foldhash"]
+float_roundtrip = []
+arbitrary_precision = []
+raw_value = []
+unbounded_depth = []

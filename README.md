@@ -4,9 +4,47 @@
 
 Splendor is specified as a machine-operated 3D modeling environment. Its primary users are autonomous agents and orchestration systems—not people operating a traditional DCC interface. Agents create, inspect, revise, validate, version, and export models through deterministic tools and structured data. A lightweight local webpage provides a zero-install way for people to inspect completed work and leave spatial feedback.
 
-> **Project status: documentation baseline.** This repository was empty when this specification was created. The documents describe the intended architecture and acceptance criteria; they do not claim that any feature or runtime is implemented.
+> **Project status: experimental Rust implementation.** A headless mechanical-enclosure recipe, immutable scene storage, mesh booleans, QA, GLB review bundles, native MCP stdio, and a bundled local viewer now run. This is not completion of the full product specification. See [run instructions and exact limitations](docs/IMPLEMENTATION.md) and the [105-feature status matrix](docs/FEATURE_STATUS.md).
 
-## Product contract
+## Quick start
+
+From the repository root on Linux, with a current Rust toolchain (dependency
+manifests require 1.89+) and a C compiler:
+
+```sh
+cargo build --workspace --offline
+# Use a fresh directory for this one-time example build.
+export SPLENDOR_DATA_DIR="$PWD/.splendor-data/my-first-enclosure"
+cargo run -p splendor-operations --example enclosure --offline
+cargo run -p splendor-server --offline
+```
+
+Open **http://127.0.0.1:3210/** to review the enclosure. The server runs until Ctrl+C.
+Use the same data directory to reopen it; do not rerun the fixed-ID recipe there.
+No Node.js backend, cloud account, or CDN is required. Browser assets are bundled.
+
+**Start here:** [User guide](docs/USER_GUIDE.md) — setup, review controls, CLI/MCP,
+version-aware edits, annotations, saved work, and troubleshooting.
+
+## What file format does Splendor produce?
+
+- **GLB (`.glb`, binary glTF 2.0)** — recommended for review and mesh interchange;
+  includes part hierarchy and materials, but not editable exact CAD history.
+- **Binary STL (`.stl`)** — triangle-mesh export; importer units must be set explicitly.
+- **Wavefront OBJ (`.obj`)** — named mesh objects; no companion MTL/material export.
+- **Experimental exchange:** STEP (`.step`, faceted solids), IGES (`.iges`, triangle
+  wireframe outlines), 3MF (`.3mf`, mesh package), ASCII FBX (`.fbx`), and ASCII
+  USD (`.usda`). These do not preserve exact editable CAD history.
+- **Review bundle directory** — `model.glb`, `manifest.json`, `report.json`, and
+  `contact_sheet.svg`. The example creates this automatically.
+
+Explicit exports are saved under `$SPLENDOR_DATA_DIR/exports/<export_id>/`;
+review bundles under `$SPLENDOR_DATA_DIR/bundles/<asset_id>/`.
+Editable native work stays in **SQLite plus JSON geometry blobs**, not a single
+portable project file. **Analytic STEP/IGES surfaces, binary FBX/USDC, and USDZ remain unsupported.**
+See [file formats, units, and conversion losses](docs/FILE_FORMATS.md).
+
+## Target product contract
 
 1. **Headless by default.** Geometry construction and validation run without opening or rendering an interactive viewport.
 2. **Machine-native interface.** Every capability is exposed through typed, discoverable, versioned tools. MCP is the preferred agent integration; a local JSON-RPC/HTTP interface and CLI may also be provided.
@@ -20,6 +58,9 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
 
 | Document | Purpose |
 |---|---|
+| [User guide](docs/USER_GUIDE.md) | Practical instructions for the current experimental implementation |
+| [Output formats](docs/FILE_FORMATS.md) | Supported model files, review bundles, units, and native storage |
+| [Implementation checkpoint](docs/IMPLEMENTATION.md) | Current behavior, test results, and known gaps |
 | [Product requirements](docs/PRODUCT_REQUIREMENTS.md) | Goals, actors, scope, system-level requirements, acceptance criteria |
 | [Architecture](docs/ARCHITECTURE.md) | Runtime boundaries, data flow, versioning, jobs, and concurrency |
 | [AI tool protocol](docs/AI_PROTOCOL.md) | MCP/tool surface, request envelopes, operations, events, and errors |
@@ -46,7 +87,7 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
            +----> local review bundle
                         |
                         v
-              http://127.0.0.1:PORT/viewer/ASSET_ID
+              http://127.0.0.1:3210/ (select bundle)
                  browser viewer
                         |
                         v

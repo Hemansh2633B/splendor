@@ -1,0 +1,51 @@
+[package]
+name = "glam"
+version = "0.29.3"
+edition = "2021"
+authors = ["Cameron Hart <cameron.hart@gmail.com>"]
+description = "A simple and fast 3D math library for games and graphics"
+repository = "https://github.com/bitshifter/glam-rs"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+keywords = ["gamedev", "math", "matrix", "vector", "quaternion"]
+categories = ["game-engines", "no-std"]
+rust-version = "1.68.2"
+autobenches = false
+autotests = false
+autoexamples = false
+
+[badges]
+
+[badges.maintenance]
+status = "actively-developed"
+
+[features]
+default = ["std"]
+std = []
+debug-glam-assert = []
+glam-assert = []
+scalar-math = []
+cuda = []
+fast-math = []
+core-simd = []
+libm = ["dep:libm"]
+nostd-libm = ["dep:libm"]
+
+[dependencies]
+approx = { version = "0.5", optional = true, default-features = false }
+bytemuck = { version = "1.9", optional = true, default-features = false }
+mint = { version = "0.5.8", optional = true, default-features = false }
+rand = { version = "0.8", optional = true, default-features = false }
+serde = { version = "1.0", optional = true, default-features = false }
+rkyv = { version = "0.7", optional = true, default-features = false }
+bytecheck = { version = "0.7", optional = true, default-features = false }
+libm = { version = "0.2", optional = true, default-features = false }
+
+[target]
+
+[target."cfg(not(target_arch = \"wasm32\"))"]
+
+[target."cfg(target_arch = \"wasm32\")"]
+
+[lib]
+bench = false

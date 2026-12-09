@@ -1,5 +1,8 @@
 # Security and runtime safety
 
+> Target specification. Current shipped behavior, executed tests, and gaps are documented in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+
 ## 1. Threat model
 
 Splendor accepts structured input and possibly procedural programs, geometry files, textures, and metadata from agents or external sources. Treat all of these as untrusted. Threats include runaway compute, memory exhaustion, malicious procedural scripts, path traversal, local network exposure, malformed geometry, decompression bombs, prompt injection in metadata, and accidental disclosure of local project files.

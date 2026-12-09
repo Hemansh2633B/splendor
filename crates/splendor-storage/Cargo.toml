@@ -1,0 +1,21 @@
+[package]
+name = "splendor-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+rusqlite = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+splendor-core = { workspace = true }
+splendor-export = { workspace = true }
+splendor-kernel = { workspace = true }
+splendor-qa = { workspace = true }
+splendor-scene = { workspace = true }
+splendor-security = { workspace = true }
+
+[lints]
+workspace = true
