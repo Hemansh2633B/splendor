@@ -333,7 +333,36 @@ impl TruckBrepKernel {
         let mut incidence_ok = true;
         let mut degenerate_lines = 0usize;
         let mut curved_edges = 0usize;
+        let mut degenerate_planar_faces = 0usize;
+        let mut checked_planar_faces = 0usize;
         for b in &s.boundary.boundaries {
+            for f in &b.faces {
+                if let Surface::Plane(p) = &f.surface {
+                    if f.boundaries
+                        .iter()
+                        .flatten()
+                        .all(|u| matches!(b.edges[u.index].curve, Curve::Line(_)))
+                    {
+                        checked_planar_faces += 1;
+                        let area_vector = f.boundaries.iter().fold(Vector3::zero(), |sum, wire| {
+                            sum + wire.iter().fold(Vector3::zero(), |v, u| {
+                                let e = &b.edges[u.index];
+                                let (a, z) = if u.orientation {
+                                    e.vertices
+                                } else {
+                                    (e.vertices.1, e.vertices.0)
+                                };
+                                v + b.vertices[a].to_vec().cross(b.vertices[z].to_vec()) / 2.
+                            })
+                        });
+                        if !area_vector.dot(p.normal()).is_finite()
+                            || area_vector.dot(p.normal()).abs() < 1e-12
+                        {
+                            degenerate_planar_faces += 1;
+                        }
+                    }
+                }
+            }
             for (i, e) in b.edges.iter().enumerate() {
                 let uses: Vec<_> = b
                     .faces
@@ -362,10 +391,12 @@ impl TruckBrepKernel {
             json!({"vertex_edge_connectivity":"PASS","wire_loop_closure":"PASS","shell_closure":"PASS",
             "face_edge_incidence":if incidence_ok{"PASS"}else{"FAIL"},"relative_face_orientation":if incidence_ok{"PASS"}else{"FAIL"},
             "connected_solid_components":"NOT_RUN","component_explanation":"Connected closed boundary shells checked; multiple shells may be cavities, not disconnected solids",
+            "planar_linear_trim_face_degeneracy":if checked_planar_faces==0{"NOT_APPLICABLE"}else if degenerate_planar_faces==0{"PASS"}else{"FAIL"},
+            "checked_planar_linear_faces":checked_planar_faces,"degenerate_planar_linear_faces":degenerate_planar_faces,
             "line_edge_degeneracy":if degenerate_lines==0{"PASS"}else{"FAIL"},"degenerate_line_count":degenerate_lines,"unchecked_curved_edge_count":curved_edges,
             "structural_closed_manifold":"PASS","curve_surface_consistency":geometry,
             "self_intersection":"NOT_RUN","trim_parameter_consistency":"NOT_RUN","outward_orientation":"NOT_RUN","degenerate_geometry":"NOT_RUN",
-            "overall":if geometry=="FAIL" || !incidence_ok || degenerate_lines>0 {"FAIL"} else {"INCONCLUSIVE"},"shell_count":s.boundary.boundaries.len(),
+            "overall":if geometry=="FAIL" || !incidence_ok || degenerate_lines>0 || degenerate_planar_faces>0 {"FAIL"} else {"INCONCLUSIVE"},"shell_count":s.boundary.boundaries.len(),
             "limitations":["Closure is not full geometric validity; intersection-curve IncludeCurve is unimplemented and released revolution IncludeCurve can recurse; both skipped; no self-intersection certification"]}),
         )
     }

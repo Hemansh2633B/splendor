@@ -268,3 +268,25 @@ fn feature_topology_guard_refuses_changed_upstream_and_keeps_unrelated_cache() {
         .into_splendor_error("test");
     assert_eq!(err.code, ErrorCode::UnresolvedTopologyDependency);
 }
+
+#[test]
+fn versioned_schema_snapshots_match_runtime_types() {
+    for (actual, text) in [
+        (
+            serde_json::to_value(schemars::schema_for!(TopologyReference)).unwrap(),
+            include_str!("../../../docs/schemas/topology-reference-v1.json"),
+        ),
+        (
+            serde_json::to_value(schemars::schema_for!(TopologyLineage)).unwrap(),
+            include_str!("../../../docs/schemas/topology-lineage-v1.json"),
+        ),
+        (
+            serde_json::to_value(schemars::schema_for!(TopologySelector)).unwrap(),
+            include_str!("../../../docs/schemas/topology-selector-v1.json"),
+        ),
+    ] {
+        let mut saved: Value = serde_json::from_str(text).unwrap();
+        saved.as_object_mut().unwrap().remove("$id");
+        assert_eq!(actual, saved);
+    }
+}

@@ -1,0 +1,78 @@
+{
+  "$defs": {
+    "TopologyKind": {
+      "enum": [
+        "vertex",
+        "edge",
+        "face",
+        "shell"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "backend": {
+      "type": "string"
+    },
+    "backend_version": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "entity_id": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/TopologyKind"
+    },
+    "originating_feature_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resolved_scene_version": {
+      "type": "string"
+    },
+    "resource_id": {
+      "type": "string"
+    },
+    "scene_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "topology_id": {
+      "type": "string"
+    },
+    "topology_schema_version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "scene_id",
+    "entity_id",
+    "resource_id",
+    "content_hash",
+    "backend",
+    "backend_version",
+    "topology_schema_version",
+    "kind",
+    "topology_id",
+    "resolved_scene_version"
+  ],
+  "title": "TopologyReference",
+  "type": "object",
+  "$id": "https://splendor.local/schemas/topology-reference-v1.json"
+}

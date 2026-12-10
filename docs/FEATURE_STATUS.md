@@ -30,7 +30,7 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 24 | Shelling and wall-thickness offsetter | EXPERIMENTAL | Limited shell library; no general offset robustness proof. |
 | 25 | Pattern and array generators | NOT_STARTED | No implemented acceptance path. |
 | 26 | Non-destructive modifier stack | EXPERIMENTAL | Bounded B-Rep feature DAG rebuild/reuse with atomic candidate publication tested; materials/general modifier reconstruction unfinished. |
-| 27 | Semantic topological query language | EXPERIMENTAL | Opaque persisted Truck face/edge IDs with adjacency query; all geometry-edit references conservatively invalidated, split/merge lineage unknown. |
+| 27 | Semantic topological query language | EXPERIMENTAL | Versioned resource/hash-scoped references, deterministic typed selectors and resolve/lineage MCP tools tested; same-resource identity proven, Boolean split/merge history unknown. See TOPOLOGY_IDENTITY.md. |
 | 28 | Relative spatial placement verbs | EXPERIMENTAL | AABB placement library; no transport. |
 | 29 | Socket and mate connectors | EXPERIMENTAL | Connector frames represented; mate solver absent. |
 | 30 | Automatic grounding and contact solver | NOT_STARTED | No implemented acceptance path. |

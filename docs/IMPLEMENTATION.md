@@ -171,3 +171,14 @@ See [BREP_ENGINEERING.md](BREP_ENGINEERING.md) for the exact tool catalog, schem
 provenance, partial naming strategy, reconstruction semantics, measured benchmark
 baseline, independent STEP acceptance, and remaining limitations. `brep_enclosure`
 is an additional example, not a replacement for the existing mesh enclosure/car.
+
+## L. Topology identity and semantic selection
+
+Phase 2B adds typed resource/hash/backend/schema-scoped topology references,
+deterministic semantic descriptors/selectors, explicit unique-match rejection,
+and read-only topology.resolve/topology.lineage MCP tools. Same-resource identity
+survives reload and placement; changed geometry never receives guessed identity.
+A topology_guard feature fails stale dependencies before candidate publication,
+without changing existing feature signatures or the 128-node limit. No payload
+migration or mutable ID registry is needed. See [TOPOLOGY_IDENTITY.md](TOPOLOGY_IDENTITY.md)
+for exact supported predicates, errors, benchmarks and unsafe/unsupported checks.
