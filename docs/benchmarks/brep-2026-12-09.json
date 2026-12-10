@@ -1,0 +1,738 @@
+{
+  "backend": "truck-brep",
+  "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+  "build_profile": "debug",
+  "failed_trials": 0,
+  "memory_method": "Linux process VmHWM cumulative across stages/trials, not incremental kernel allocation",
+  "native_step_import": "UNSUPPORTED_CAPABILITY; independent import validation is a separate test",
+  "results": [
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 17276,
+        "step_bytes": 16800,
+        "triangles": 48,
+        "vertices": 24,
+        "volume_estimate_mm3": 208080.0
+      },
+      "rectangular_through_cuts": 1,
+      "sample": 0,
+      "stages": [
+        {
+          "elapsed_us": 1360.6589999999999,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8743.673999999999,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5731.029,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5578.424,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2801.564,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 1995.114,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2107.02,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 31332.315,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 540.565,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 424.937,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 1989.1480000000001,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 7517.844,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 17528,
+        "step_bytes": 16800,
+        "triangles": 48,
+        "vertices": 24,
+        "volume_estimate_mm3": 208080.0
+      },
+      "rectangular_through_cuts": 1,
+      "sample": 1,
+      "stages": [
+        {
+          "elapsed_us": 891.658,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8071.959,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5657.097,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5688.529,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2854.355,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 1986.572,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2037.8459999999998,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 31042.966,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 538.6329999999999,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 313.867,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2008.8850000000002,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 7571.151,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 17580,
+        "step_bytes": 16800,
+        "triangles": 48,
+        "vertices": 24,
+        "volume_estimate_mm3": 208080.0
+      },
+      "rectangular_through_cuts": 1,
+      "sample": 2,
+      "stages": [
+        {
+          "elapsed_us": 881.968,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8479.199,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5927.733,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5742.67,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2827.9849999999997,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3180.683,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3144.416,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 34158.562000000005,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 572.8340000000001,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 316.368,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 2001.1970000000001,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 7571.722000000001,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 19480,
+        "step_bytes": 26446,
+        "triangles": 124,
+        "vertices": 60,
+        "volume_estimate_mm3": 206160.0
+      },
+      "rectangular_through_cuts": 2,
+      "sample": 0,
+      "stages": [
+        {
+          "elapsed_us": 891.626,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8436.592999999999,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 14094.505000000001,
+          "stage": "boolean_difference_1",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 13998.86,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 14040.300000000001,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 4553.26,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3372.25,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3101.471,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 69869.03199999999,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 599.89,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 436.596,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3126.976,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 16853.511000000002,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 19808,
+        "step_bytes": 26446,
+        "triangles": 124,
+        "vertices": 60,
+        "volume_estimate_mm3": 206160.0
+      },
+      "rectangular_through_cuts": 2,
+      "sample": 1,
+      "stages": [
+        {
+          "elapsed_us": 971.9699999999999,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8614.494,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 13621.089,
+          "stage": "boolean_difference_1",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 14311.1,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 13813.836,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 4615.92,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3426.6589999999997,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3190.325,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 72847.366,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 619.88,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 443.202,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3119.405,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 17019.079999999998,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 19808,
+        "step_bytes": 26446,
+        "triangles": 124,
+        "vertices": 60,
+        "volume_estimate_mm3": 206160.0
+      },
+      "rectangular_through_cuts": 2,
+      "sample": 2,
+      "stages": [
+        {
+          "elapsed_us": 1591.126,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 9144.661,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 14482.208999999999,
+          "stage": "boolean_difference_1",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 13806.29,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 14275.705,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 4553.018,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3135.288,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3209.17,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 69405.046,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 575.2589999999999,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 450.05400000000003,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 3208.105,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 16677.502,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 24104,
+        "step_bytes": 45565,
+        "triangles": 196,
+        "vertices": 92,
+        "volume_estimate_mm3": 202320.0
+      },
+      "rectangular_through_cuts": 4,
+      "sample": 0,
+      "stages": [
+        {
+          "elapsed_us": 1028.143,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8882.997,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 13952.008,
+          "stage": "boolean_difference_1",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 19767.703,
+          "stage": "boolean_difference_2",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 26447.786,
+          "stage": "boolean_difference_3",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 31398.614999999998,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 36496.475,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 9645.156,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5809.9,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 7344.501,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 166762.034,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 617.2429999999999,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 552.3979999999999,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 6813.438,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 32670.77,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 24144,
+        "step_bytes": 45565,
+        "triangles": 196,
+        "vertices": 92,
+        "volume_estimate_mm3": 202320.0
+      },
+      "rectangular_through_cuts": 4,
+      "sample": 1,
+      "stages": [
+        {
+          "elapsed_us": 1165.8790000000001,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8686.378999999999,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 14293.432,
+          "stage": "boolean_difference_1",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 19126.931,
+          "stage": "boolean_difference_2",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 24428.82,
+          "stage": "boolean_difference_3",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 25803.565000000002,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 25349.964,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 7720.652,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5176.804,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5375.358,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 160704.032,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 589.1320000000001,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 542.8810000000001,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5584.797,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 32709.082000000002,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "error": null,
+      "output": {
+        "peak_process_rss_kib": 24284,
+        "step_bytes": 45565,
+        "triangles": 196,
+        "vertices": 92,
+        "volume_estimate_mm3": 202320.0
+      },
+      "rectangular_through_cuts": 4,
+      "sample": 2,
+      "stages": [
+        {
+          "elapsed_us": 1053.583,
+          "stage": "primitive_create",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8122.934,
+          "stage": "boolean_difference_0",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 13510.706,
+          "stage": "boolean_difference_1",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 18948.588,
+          "stage": "boolean_difference_2",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 23586.581,
+          "stage": "boolean_difference_3",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 26030.118000000002,
+          "stage": "tessellation",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 26263.057999999997,
+          "stage": "mass_estimate",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 8088.65,
+          "stage": "step_export_and_structure",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5603.72,
+          "stage": "geometry_persist",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5483.99,
+          "stage": "geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 167725.869,
+          "stage": "scene_rebuild_and_publish",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 936.531,
+          "stage": "application_reopen",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 652.343,
+          "stage": "scene_metadata_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 5615.532999999999,
+          "stage": "scene_geometry_reload",
+          "status": "PASS"
+        },
+        {
+          "elapsed_us": 31517.214,
+          "stage": "scene_geometry_reconstruct_and_inspect",
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "tolerance_mm": 0.05,
+  "trials": 9
+}

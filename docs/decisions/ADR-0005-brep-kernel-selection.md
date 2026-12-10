@@ -55,7 +55,9 @@ Native Truck STEP output is separate from existing faceted mesh STEP. Do not
 route B-Rep STEP requests through the mesh writer. Surface/topology content and
 loss/limitations must be stated. Initial independent OCCT transfer recovers
 geometry but reports unresolved references; no conformance/solid round-trip
-certification is claimed. Native import is deferred until parser and round-trip
+certification is claimed. The initial warnings have since been diagnosed and fixed in the pinned writer;
+the planar enclosure passes independent OCCT solid validity/volume/bounds checks.
+Native import is deferred until parser and round-trip
 checks execute successfully. No advertised import tool before then.
 
 Feature-history DAG reconstruction, robust persistent naming, full analytic

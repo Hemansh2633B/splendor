@@ -15,6 +15,7 @@ See [implementation limitations](IMPLEMENTATION.md) before engineering use.
 6. [Connect an MCP agent](#6-connect-an-mcp-agent)
 7. [Configuration and saved work](#7-configuration-and-saved-work)
 8. [Troubleshooting and safety](#8-troubleshooting-and-safety)
+9. [Genuine B-Rep](#9-genuine-b-rep-enclosure-and-tools)
 
 For the supported format profiles, see [Output formats](FILE_FORMATS.md).
 For a shorter first run, see the [README quick start](../README.md#quick-start).
@@ -24,7 +25,7 @@ For a shorter first run, see the [README quick start](../README.md#quick-start).
 From the repository root, you need:
 
 - Linux (x86_64 is the tested platform).
-- A current Rust toolchain; dependency manifests require Rust 1.89 or newer.
+- Rust 1.99.0, pinned in `rust-toolchain.toml` (older MSRV not revalidated).
 - A C compiler/toolchain for bundled SQLite.
 - A WebGL-capable browser for review only. Geometry construction needs no browser.
 
@@ -242,3 +243,33 @@ that a part is safe to manufacture. Local wall-thickness and process-specific
 printability checks are NOT_RUN. Exact analytic B-Rep CAD, general parametric rebuild,
 constraint solving, and release approvals are unfinished. For the complete boundary,
 read [IMPLEMENTATION.md](IMPLEMENTATION.md) and [FEATURE_STATUS.md](FEATURE_STATUS.md).
+
+## 9. Genuine B-Rep enclosure and tools
+
+The earlier enclosure/car recipes stay mesh-first. To construct a separate real
+boundary solid without a browser:
+
+```sh
+export SPLENDOR_DATA_DIR="$PWD/.splendor-data/my-brep-enclosure"
+cargo run -p splendor-operations --example brep_enclosure --offline
+cargo run -p splendor-cli -- call geometry.brep.validate '{"scene_id":"brep_enclosure","entity_id":"outer"}'
+cargo run -p splendor-cli -- call geometry.brep.topology.query '{"scene_id":"brep_enclosure","entity_id":"outer"}'
+cargo run -p splendor-cli -- call geometry.brep.mass_properties '{"scene_id":"brep_enclosure","entity_id":"outer","tolerance_mm":0.05}'
+cargo run -p splendor-server --offline
+```
+
+The example emits a report, native STEP metadata, a GLB and review bundle, then
+closes/reopens the runtime and inspects the persisted B-Rep. Native STEP is saved
+under the report's relative_path; it does not overwrite the source scene. The
+expected wall/bottom-3 mm enclosure volume is 47568 mm³. Mass output is labeled a
+tessellated estimate; INCONCLUSIVE validation is intentional, not an all-clear.
+
+An MCP agent discovers `geometry.brep.*` tools through `tools/list` and examines
+Truck's `system.capabilities` limitations before use. Mutations require the
+current expected_scene_version and support idempotent request IDs. Initial B-Rep
+tools require millimeter scenes. Query opaque face/edge IDs instead of treating
+array positions as persistent references. Failed Booleans/rebuilds do not publish
+scene changes; there is no silent mesh fallback. Use `geometry.brep.export.step`,
+not generic `export.create` STEP, for boundary data. Native STEP input, general
+sweeps and fillets are not exposed. See [engineering report](BREP_ENGINEERING.md)
+for all APIs, supported feature plans, numerical limits and remaining gaps.

@@ -16,21 +16,21 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 10 | Deterministic seed control | EXPERIMENTAL | Seed recorded; no general procedural seed system. |
 | 11 | Sandbox isolation | NOT_STARTED | No implemented acceptance path. |
 | 12 | Streaming delta updates | NOT_STARTED | No implemented acceptance path. |
-| 13 | Hybrid B-Rep + mesh + SDF kernel | EXPERIMENTAL | Three payload families; B-Rep is experimental analytic CSG, not trimmed boundaries. |
-| 14 | Exact boolean engine | EXPERIMENTAL | Mesh booleans and rollback-by-immutable-publication tested; not exact analytic CAD. |
+| 13 | Hybrid B-Rep + mesh + SDF kernel | EXPERIMENTAL | Truck boundary solids added alongside legacy CSG recipes, Manifold and implicit SDF; native interchange/QA remain bounded. |
+| 14 | Exact boolean engine | EXPERIMENTAL | Manifold mesh and Truck transverse B-Rep booleans tested; not robust universal exact CAD. |
 | 15 | Implicit SDF blending and smooth union | EXPERIMENTAL | Implicit blend library test; no production tool. |
 | 16 | Parametric sketch and constraint solver | NOT_STARTED | No implemented acceptance path. |
 | 17 | Procedural node-graph compiler | NOT_STARTED | No implemented acceptance path. |
 | 18 | Neural 3D latent-to-mesh bridge | NOT_STARTED | No implemented acceptance path. |
 | 19 | Feature-history auto-reconstruction | NOT_STARTED | No implemented acceptance path. |
-| 20 | Analytic curve and surface sweeps | EXPERIMENTAL | Extrude/revolve library; no loft/sweep continuity contract. |
+| 20 | Analytic curve and surface sweeps | EXPERIMENTAL | Truck convex-profile extrusion and bounded full revolution tested; no general loft/sweep continuity contract. |
 | 21 | Volumetric voxel remesher | NOT_STARTED | No implemented acceptance path. |
 | 22 | Subdivision surface engine | NOT_STARTED | No implemented acceptance path. |
 | 23 | Deformation lattice and cage modifiers | NOT_STARTED | No implemented acceptance path. |
 | 24 | Shelling and wall-thickness offsetter | EXPERIMENTAL | Limited shell library; no general offset robustness proof. |
 | 25 | Pattern and array generators | NOT_STARTED | No implemented acceptance path. |
-| 26 | Non-destructive modifier stack | EXPERIMENTAL | Primitive history only; no complete rebuild. |
-| 27 | Semantic topological query language | EXPERIMENTAL | Typed query library; descriptors not guaranteed persistent boolean topology. |
+| 26 | Non-destructive modifier stack | EXPERIMENTAL | Bounded B-Rep feature DAG rebuild/reuse with atomic candidate publication tested; materials/general modifier reconstruction unfinished. |
+| 27 | Semantic topological query language | EXPERIMENTAL | Opaque persisted Truck face/edge IDs with adjacency query; all geometry-edit references conservatively invalidated, split/merge lineage unknown. |
 | 28 | Relative spatial placement verbs | EXPERIMENTAL | AABB placement library; no transport. |
 | 29 | Socket and mate connectors | EXPERIMENTAL | Connector frames represented; mate solver absent. |
 | 30 | Automatic grounding and contact solver | NOT_STARTED | No implemented acceptance path. |
@@ -109,3 +109,10 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 103 | Lighting and environment stress tester | NOT_STARTED | No implemented acceptance path. |
 | 104 | Automated changelog generator | EXPERIMENTAL | Semantic diff; no automatic narrative/visual changelog. |
 | 105 | Approval lock and immutable release hash | EXPERIMENTAL | Artifact hashes only; no approval lock. |
+
+### B-Rep acceptance boundary
+
+The new Truck adapter remains EXPERIMENTAL. Individual regression tests are not
+proof that entire catalog entries are VERIFIED. See BREP_ENGINEERING.md for
+closed-shell checks versus INCONCLUSIVE geometric validation, estimated mass,
+and explicitly unsupported import/fillet/pcurve/history capabilities.

@@ -38,7 +38,7 @@ catalog entries.
 | Candidate | Inspected source / release | License assessment |
 |---|---|---|
 | Truck | Current `dc6e45f4103d5dbfb345f17f3a99ba3c17476e82`; executable probe uses `truck-modeling-v0.6.0`, commit `487292c3686c4efd4b4c01acef9ff86136f6f630` (component versions: modeling/topology 0.6, geometry/base 0.5, shapeops/meshalgo 0.4, stepio 0.3) | Apache-2.0. Retain license, notices, source origins and modification notices. Permissive and compatible with the project's MIT OR Apache distribution. Dependency licenses need inventory too. |
-| BREP_kernel | GitHub public publish snapshot; manifest 0.36.0; crates index lists 0.36.0 published 2026-12-04 | **Custom license, not ordinary MIT.** LICENSE.md clause 1 requires modifications submitted to Autodrop3d LLC with irrevocable copyright assignment via PR, or a commercial license; noncompliance voids permissions. No agreement/assignment is authorized here. Rejected for integration until resolved by the project owner/legal review. No source is copied into shipped dependencies. |
+| BREP_kernel | GitHub public snapshot `f427d9066f21495dcebb79b2f449b814ddb648a2`; manifest 0.36.0; crates index lists 0.36.0 published 2026-12-04 | **Custom license, not ordinary MIT.** LICENSE.md clause 1 requires modifications submitted to Autodrop3d LLC with irrevocable copyright assignment via PR, or a commercial license; noncompliance voids permissions. No agreement/assignment is authorized here. Rejected for integration until resolved by the project owner/legal review. No source is copied into shipped dependencies. |
 | ogeom | Cloned commit `f38cd9af18b22f4a2dac34de9acaa039a6b96e26`; package 0.24.1, release v0.24.1. Commit timestamp reports 2026-12-10; do not interpret it as verified calendar chronology. | LGPL-2.1-only, COPYING and COPYING.LESSER reviewed. Library modifications must remain available under LGPL; distribution must preserve notices, source availability and users' ability to modify/relink the library. Static Rust linking needs a concrete relinking/source distribution plan; merely saying the application is open source is not that plan. Not selected in this sprint. |
 
 Primary source links:
@@ -123,3 +123,30 @@ booleans, fillets, incremental reconstruction and STEP round-trip certification
 remain open. See ADR-0005. If production robustness is required now, evaluate a
 Rust binding to OpenCascade behind the same abstraction, accepting the native
 C++/FFI build and LGPL-2.1 + exception obligations rather than writing a kernel.
+
+## Integration follow-up (after selection)
+
+The adapter and public dispatcher now create genuine Truck boundary solids;
+payloads survive SQLite/blob reload. See [B-Rep engineering report](BREP_ENGINEERING.md)
+for APIs, tests, measured benchmarks and explicit remaining acceptance gaps.
+
+The initial STEP warnings above were **investigated, not waived**. The released
+writer reused `surface0_idx` when writing the second intersection surface,
+creating duplicate/undefined entities. It also double-wrapped header author/
+organization lists, named a generic schema inconsistent with its application
+protocol, and emitted an untyped uncertainty measure. Targeted vendored fixes
+(with hashes/provenance) now pass unique/resolved entity checks and independent
+OpenCascade 8 import. The enclosure is one geometrically/topologically valid
+solid, 11 planar faces, volume 47568.0 mm³ and bounds within 1e-5 mm of expected.
+This does not qualify all curved STEP cases or provide native Truck STEP input.
+
+A second released-source validity defect was reproduced: `IncludeCurve` on a
+line-generated revolution recursively calls itself and overflows the stack.
+The adapter never calls that checker for revolution surfaces, just as it skips
+the unimplemented intersection-curve checker. It reports INCONCLUSIVE instead.
+Catching Rust panics is not process isolation and cannot contain arbitrary stack
+overflow/abort; untrusted CAD inputs and general backend isolation remain open.
+
+All new source packages record upstream repository, full commit, local manifest
+changes, license files and SHA-256 file checksums. See BREP_VENDOR_SOURCES.json.
+A healing path's stdout diagnostics are redirected to stderr to preserve MCP.

@@ -58,3 +58,27 @@ jobs:
         with:
           name: car-acceptance
           path: artifacts/car
+  brep-acceptance:
+    runs-on: ubuntu-latest
+    env:
+      SPLENDOR_DATA_DIR: .splendor-data/brep-enclosure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          mkdir -p artifacts/brep
+          cargo run -p splendor-operations --example brep_enclosure --offline > artifacts/brep/build-report.json
+          python scripts/collect-brep-artifacts.py
+          cargo run -p splendor-operations --example brep_bench --offline -- 1 > artifacts/brep/benchmarks.json
+      - run: |
+          sudo apt-get update && sudo apt-get install -y libgl1
+          python -m pip install cadquery-ocp-novtk==8.0.1.1.0
+          python scripts/validate-brep-step.py artifacts/brep/enclosure.step > artifacts/brep/independent-occt.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: brep-acceptance
+          path: artifacts/brep
