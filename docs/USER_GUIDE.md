@@ -273,3 +273,9 @@ scene changes; there is no silent mesh fallback. Use `geometry.brep.export.step`
 not generic `export.create` STEP, for boundary data. Native STEP input, general
 sweeps and fillets are not exposed. See [engineering report](BREP_ENGINEERING.md)
 for all APIs, supported feature plans, numerical limits and remaining gaps.
+
+## Connect a coding agent
+
+Use `splendor-cli mcp-config claude|codex|opencode|hermes` (choose one client)
+to generate local stdio settings with absolute paths. See [MCP setup](MCP_SETUP.md)
+for installation, per-client config locations and verification.
