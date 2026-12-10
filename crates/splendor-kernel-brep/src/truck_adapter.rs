@@ -235,13 +235,21 @@ impl TruckBrepKernel {
                 faces: s.faces.iter().map(|_| new_id("face")).collect(),
             })
             .collect();
-        let invalidated_topology = parents
+        let mut invalidated_topology: Vec<String> = parents
             .iter()
-            .map(|h| read(h).map(|s| names(&s)))
+            .map(|h| {
+                read(h).map(|s| {
+                    let mut ids = names(&s);
+                    ids.extend(s.invalidated_topology);
+                    ids
+                })
+            })
             .collect::<Result<Vec<_>, _>>()?
             .into_iter()
             .flatten()
             .collect();
+        invalidated_topology.sort();
+        invalidated_topology.dedup();
         let stored = StoredSolid {
             boundary,
             names: ids,

@@ -13,6 +13,29 @@ fn boundary_enclosure_survives_reload_and_preserves_mesh_pipeline() {
     assert_eq!(r["native_step"]["verified"], false);
     assert!(r["glb"]["verified"].as_bool().unwrap());
     let topology = r["topology"].clone();
+    for parent in topology["parent_resources"].as_array().unwrap() {
+        assert!(
+            e.store
+                .load_geometry(parent.as_str().unwrap())
+                .unwrap()
+                .is_some(),
+            "provenance parent must survive reload"
+        );
+    }
+    let original_resource = e.scene("brep_enclosure", "main").unwrap().entities["outer"]
+        .feature_history[0]
+        .output_resource_id
+        .clone()
+        .unwrap();
+    let original = e.store.load_geometry(&original_resource).unwrap().unwrap();
+    let original_topology = splendor_kernel_brep::TruckBrepKernel
+        .topology_query(&original)
+        .unwrap();
+    let original_face = &original_topology["shells"][0]["faces"][0]["id"];
+    assert!(topology["invalidated_topology"]
+        .as_array()
+        .unwrap()
+        .contains(original_face));
     assert_eq!(topology["shells"][0]["faces"].as_array().unwrap().len(), 11);
     let failed=e.invoke("geometry.boolean",json!({"scene_id":"brep_enclosure","expected_scene_version":e.scene("brep_enclosure","main").unwrap().version_id,"lhs":"outer","rhs":"interior","operation":"union"}));
     assert!(failed.error.is_some());

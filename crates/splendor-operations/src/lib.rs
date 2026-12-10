@@ -413,12 +413,28 @@ impl Engine {
                             return Err(SplendorError::unsupported("Boolean tool and both operand representations must match; no implicit conversion"));
                         }
                         let kernel = self.kernel_for(&ga)?;
-                        let a = kernel
-                            .apply_transform(&ga, &doc.world_transform(&lhs)?)
-                            .map_err(|e| e.into_splendor_error(name))?;
-                        let b = kernel
-                            .apply_transform(&gb, &doc.world_transform(&rhs)?)
-                            .map_err(|e| e.into_splendor_error(name))?;
+                        let ta = doc.world_transform(&lhs)?;
+                        let tb = doc.world_transform(&rhs)?;
+                        let a = if ta == Transform3D::identity() {
+                            ga.clone()
+                        } else {
+                            kernel
+                                .apply_transform(&ga, &ta)
+                                .map_err(|e| e.into_splendor_error(name))?
+                        };
+                        let b = if tb == Transform3D::identity() {
+                            gb.clone()
+                        } else {
+                            kernel
+                                .apply_transform(&gb, &tb)
+                                .map_err(|e| e.into_splendor_error(name))?
+                        };
+                        // Transformed boundary operands are immutable provenance parents,
+                        // even if not directly referenced by the final visible entity.
+                        if wants_brep && persist {
+                            self.store.store_geometry(&a)?;
+                            self.store.store_geometry(&b)?;
+                        }
                         let tol = if wants_brep {
                             p.get("tolerance_mm")
                                 .and_then(Value::as_f64)
