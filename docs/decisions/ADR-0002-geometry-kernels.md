@@ -6,7 +6,9 @@
 ## Decision
 
 `GeometryKernel` separates mesh, B-Rep, and SDF payloads and capability reports.
-The production-facing dispatcher currently exposes only `ManifoldMeshKernel`.
+The original dispatcher exposed only `ManifoldMeshKernel`. ADR-0005 now adds
+an explicit experimental Truck adapter with real boundary topology; the legacy
+recipe payload described below remains distinct.
 It creates and inspects polygon solids and performs mesh union/difference/intersection.
 An indexed topology audit checks boundaries, edge incidence, and degeneracy.
 Manifold results are not exact analytic CAD solids.
@@ -27,7 +29,7 @@ extraction is lossy, and no exact B-Rep topology is implied.
 ## Consequences
 
 The representation tag is not a capability guarantee. Callers MUST inspect
-capabilities and conversion loss. B-Rep/SDF are not exposed as production MCP
-geometry tools. Tests cover narrow mesh, descriptor, and isosurface cases, not
+capabilities and conversion loss. The legacy recipe and SDF remain unexposed; bounded genuine Truck B-Rep tools
+are exposed experimentally under geometry.brep.* (ADR-0005). Tests cover narrow mesh, descriptor, and isosurface cases, not
 universal robustness or exactness. The original aspirational claims about STEP,
 persistent topology, fillets, and exact SDF distances are withdrawn.

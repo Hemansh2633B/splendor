@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/bluss/scopeguard.git",
+  "commit": "bb988222848d39b0b9037b29da3a3a1eb05ebf4b",
+  "subdirectory": ".",
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+}

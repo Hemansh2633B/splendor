@@ -70,6 +70,40 @@ fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
         serde_json::from_str(result["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(envelope["data"][0]["entity_id"], "removable_lid");
     assert_eq!(envelope["data"][0]["scene_version"], version);
+    for name in [
+        "geometry.brep.primitive.create",
+        "geometry.brep.boolean",
+        "geometry.brep.validate",
+        "geometry.brep.feature.rebuild",
+    ] {
+        assert!(list["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["name"] == name));
+    }
+    let unpack = |v: Value| -> Value {
+        serde_json::from_str(v["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
+    };
+    send(
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"scene.create","arguments":{"id":"mcp_brep"}}}),
+    );
+    let created = unpack(recv());
+    assert!(created["error"].is_null());
+    send(
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"geometry.brep.primitive.create","arguments":{"scene_id":"mcp_brep","expected_scene_version":created["resulting_scene_version"],"entity_id":"box","spec":{"primitive":"box","size":[100,70,30]}}}}),
+    );
+    let solid = unpack(recv());
+    assert!(solid["error"].is_null(), "{solid}");
+    send(
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"geometry.brep.inspect","arguments":{"scene_id":"mcp_brep","entity_id":"box"}}}),
+    );
+    let inspected = unpack(recv());
+    assert_eq!(inspected["data"]["inspection"]["analytic_face_count"], 6);
+    assert_eq!(
+        inspected["data"]["validation"]["structural_closed_manifold"],
+        "PASS"
+    );
     child.kill().unwrap();
     child.wait().unwrap();
 }

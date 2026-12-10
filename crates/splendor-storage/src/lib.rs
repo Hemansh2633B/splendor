@@ -470,6 +470,13 @@ impl SplendorStore {
         validate_safe_identifier(&handle.resource_id, "resource_id")?;
         validate_safe_identifier(&handle.content_hash, "content_hash")?;
 
+        let payload = serde_json::to_vec(&handle.payload)
+            .map_err(|e| SplendorError::storage(e.to_string()))?;
+        if sha256_hex(&payload) != handle.content_hash {
+            return Err(SplendorError::storage(
+                "Refusing geometry with incorrect content hash",
+            ));
+        }
         let rel = PathBuf::from("blobs").join(format!("{}.json", handle.content_hash));
         let blob_path = resolve_confined_path(&self.root_dir, &rel)?;
         if !blob_path.exists() {
@@ -479,8 +486,18 @@ impl SplendorStore {
         }
 
         let conn = self.conn.lock().unwrap();
+        let existing:Option<(String,String,String)>=conn.query_row("SELECT content_hash,backend,backend_version FROM geometry_resources WHERE resource_id=?1",params![handle.resource_id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional().map_err(|e|SplendorError::storage(e.to_string()))?;
+        if existing.is_some_and(|(hash, backend, version)| {
+            hash != handle.content_hash
+                || backend != handle.backend_name
+                || version != handle.backend_version
+        }) {
+            return Err(SplendorError::storage(
+                "Geometry resource IDs are immutable; publish a new resource",
+            ));
+        }
         conn.execute(
-            "INSERT OR REPLACE INTO geometry_resources (resource_id, content_hash, representation, backend, backend_version)
+            "INSERT OR IGNORE INTO geometry_resources (resource_id, content_hash, representation, backend, backend_version)
              VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
                 handle.resource_id,
@@ -498,17 +515,17 @@ impl SplendorStore {
         &self,
         resource_id: &str,
     ) -> Result<Option<GeometryHandle>, SplendorError> {
-        let hash_opt: Option<String> = {
+        let hash_opt: Option<(String, String, String, String)> = {
             let conn = self.conn.lock().unwrap();
             conn.query_row(
-                "SELECT content_hash FROM geometry_resources WHERE resource_id = ?1",
+                "SELECT content_hash, representation, backend, backend_version FROM geometry_resources WHERE resource_id = ?1",
                 params![resource_id],
-                |r| r.get(0),
+                |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
             )
             .optional()
             .map_err(|e| SplendorError::storage(e.to_string()))?
         };
-        let Some(hash) = hash_opt else {
+        let Some((hash, representation, backend, backend_version)) = hash_opt else {
             return Ok(None);
         };
         let rel = PathBuf::from("blobs").join(format!("{hash}.json"));
@@ -523,7 +540,12 @@ impl SplendorStore {
             .map_err(|e| SplendorError::storage(format!("Corrupt geometry blob: {e}")))?;
         let payload = serde_json::to_vec(&handle.payload)
             .map_err(|e| SplendorError::storage(e.to_string()))?;
-        if sha256_hex(&payload) != hash || handle.content_hash != hash {
+        if sha256_hex(&payload) != hash
+            || handle.content_hash != hash
+            || handle.representation().as_str() != representation
+            || handle.backend_name != backend
+            || handle.backend_version != backend_version
+        {
             return Err(SplendorError::storage(
                 "Geometry blob failed SHA-256 integrity verification",
             ));

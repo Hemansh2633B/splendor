@@ -1,0 +1,40 @@
+[package]
+name = "crossbeam-deque"
+version = "0.8.5"
+edition = "2021"
+rust-version = "1.61"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/crossbeam-rs/crossbeam"
+homepage = "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-deque"
+description = "Concurrent work-stealing deque"
+keywords = [
+    "chase-lev",
+    "lock-free",
+    "scheduler",
+    "scheduling",
+]
+categories = [
+    "algorithms",
+    "concurrency",
+    "data-structures",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[features]
+default = [
+    "std",
+]
+std = [
+    "crossbeam-epoch/std",
+    "crossbeam-utils/std",
+]
+
+[dependencies.crossbeam-epoch]
+version = "0.9.17"
+default-features = false
+
+[dependencies.crossbeam-utils]
+version = "0.8.18"
+default-features = false

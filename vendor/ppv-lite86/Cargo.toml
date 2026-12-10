@@ -1,0 +1,37 @@
+[package]
+name = "ppv-lite86"
+version = "0.2.21"
+authors = [
+    "The CryptoCorrosion Contributors",
+]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Cross-platform cryptography-oriented low-level SIMD library."
+repository = "https://github.com/cryptocorrosion/cryptocorrosion"
+keywords = [
+    "crypto",
+    "simd",
+    "x86",
+]
+categories = [
+    "cryptography",
+    "no-std",
+]
+rust-version = "1.61"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.zerocopy]
+version = "0.8.23"
+features = [
+    "simd",
+]
+
+[features]
+default = [
+    "std",
+]
+std = []
+simd = []
+no_simd = []

@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/dtolnay/syn.git",
+  "commit": "bfa790b8e445dc67b7ab94d75adb1a92d6296c9a",
+  "subdirectory": ".",
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+}

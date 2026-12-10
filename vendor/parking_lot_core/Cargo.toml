@@ -1,0 +1,37 @@
+[package]
+name = "parking_lot_core"
+version = "0.9.10"
+authors = [
+    "Amanieu d'Antras <amanieu@gmail.com>",
+]
+description = "An advanced API for creating custom synchronization primitives."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Amanieu/parking_lot"
+keywords = [
+    "mutex",
+    "condvar",
+    "rwlock",
+    "once",
+    "thread",
+]
+categories = [
+    "concurrency",
+]
+edition = "2021"
+rust-version = "1.56.0"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.cfg-if]
+version = "1.0.0"
+
+[dependencies.smallvec]
+version = "1.6.1"
+
+[dependencies.libc]
+version = "0.2.95"
+
+[features]
+nightly = []
+deadlock_detection = []

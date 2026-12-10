@@ -15,7 +15,7 @@ cloud account, or CDN is required at runtime.
 
 ## B. Run locally
 
-Prerequisites: a current Rust toolchain (dependency manifests require at least 1.89; tested with 1.100.1), C compiler (bundled SQLite), and a browser
+Prerequisites: Rust 1.99.0 (pinned; older MSRV not revalidated), C compiler (bundled SQLite), and a browser
 with WebGL. Linux x86_64 is the tested build environment. Dependencies are vendored.
 
 ```sh
@@ -59,10 +59,17 @@ Regenerate a review bundle after revising a scene; old assets remain version-pin
 Mesh primitives, CSG, inspection, transforms and material assignment work headlessly.
 The example has a 100 × 70 × 30 mm hollow base, 3 mm bottom/walls, four drilled
 mounting bosses, and separate 3 mm removable lid. Mesh manifoldness is tested.
-Analytic CSG descriptors and implicit SDFs are separate **experimental** crates,
-not a production exact B-Rep implementation. See ADR-0002. Parametric history is
-recorded for primitives; general rebuild, constraint solving, and persistent
-face identity are unfinished.
+A new **EXPERIMENTAL Truck B-Rep adapter** stores actual vertices, edge curves,
+oriented trim wires, parametric faces, shells and solids. It is not the older
+analytic CSG recipe. Explicit B-Rep tools and backend dispatch coexist with
+Manifold. The headless B-Rep enclosure survives reload and independently imports
+into OCCT as one valid 47568 mm³ solid. Display meshes remain lossy derivatives.
+A bounded feature DAG rebuilds supported geometric dependencies and reuses
+unrelated cached results. Exact mass/inertia, complete geometric QA, pcurves,
+robust tangent/coplanar cases, cross-edit topology naming, fillets, general sweeps
+and native STEP import remain unsupported/unqualified. See
+[engineering report](BREP_ENGINEERING.md), [evaluation](BREP_KERNEL_EVALUATION.md)
+and ADR-0005. Implicit SDF remains unexposed experimentally.
 
 ## D. State, storage, and concurrency
 
@@ -153,7 +160,14 @@ the latest observed run.
 ## J. Remaining acceptance work
 
 This is a runnable experimental vertical slice, **not completion of the full requested
-platform**. Priority next work: proper B-Rep backend; strict end-to-end schema
+platform**. Priority next work: qualify B-Rep robustness, native import and geometric QA; strict end-to-end schema
 validation; atomic non-scene idempotency; scoped locks and replay/merge APIs; bounded
 repair execution; job isolation/admission control; comprehensive GLB validation;
 full browser acceptance of measurements/orthographic/annotation rendering. The 105-item matrix deliberately leaves incomplete features unverified.
+
+## K. Genuine B-Rep integration
+
+See [BREP_ENGINEERING.md](BREP_ENGINEERING.md) for the exact tool catalog, schema,
+provenance, partial naming strategy, reconstruction semantics, measured benchmark
+baseline, independent STEP acceptance, and remaining limitations. `brep_enclosure`
+is an additional example, not a replacement for the existing mesh enclosure/car.

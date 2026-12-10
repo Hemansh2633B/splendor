@@ -1,0 +1,22 @@
+{
+  "reader": "OpenCascade 8.0.1.1.0 Python binding, independent of Truck",
+  "valid": true,
+  "solids": 1,
+  "faces": 11,
+  "surface_types": [
+    "GeomAbs_SurfaceType.GeomAbs_Plane"
+  ],
+  "volume_mm3": 47568.0,
+  "bounds_min_mm": [
+    -50.0000001,
+    -35.0000001,
+    -15.0000001
+  ],
+  "bounds_max_mm": [
+    50.0000001,
+    35.0000001,
+    15.0000001
+  ],
+  "volume_tolerance_mm3": 0.001,
+  "bounds_tolerance_mm": 1e-05
+}

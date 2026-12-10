@@ -1,0 +1,54 @@
+[package]
+name = "truck-stepio"
+version = "0.3.0"
+authors = [
+    "Yoshinori Tanimura <tanimura@ricos.co.jp>",
+]
+edition = "2021"
+description = "Reads/writes STEP files from/to truck"
+homepage = "https://github.com/ricosjp/truck"
+repository = "https://github.com/ricosjp/truck"
+license = "Apache-2.0"
+keywords = [
+    "truck",
+    "graphics",
+]
+categories = [
+    "graphics",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[features]
+default = [
+    "derive",
+]
+derive = [
+    "truck-derivers",
+]
+
+[dependencies.chrono]
+version = "0.4.38"
+features = [
+    "std",
+    "clock",
+]
+default-features = false
+
+[dependencies.truck-geometry]
+version = "0.5.0"
+
+[dependencies.truck-derivers]
+version = "0.1.0"
+optional = true
+
+[dependencies.truck-modeling]
+version = "0.6.0"
+
+[dependencies.truck-polymesh]
+version = "0.6.0"
+
+[dependencies.truck-topology]
+version = "0.6.0"
+default-features = false

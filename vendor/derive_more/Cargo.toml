@@ -1,0 +1,107 @@
+[package]
+name = "derive_more"
+version = "0.99.18"
+description = "Adds #[derive(x)] macros for more traits"
+authors = [
+    "Jelte Fennema <github-tech@jeltef.nl>",
+]
+license = "MIT"
+repository = "https://github.com/JelteF/derive_more"
+documentation = "https://jeltef.github.io/derive_more/derive_more/"
+edition = "2018"
+keywords = [
+    "derive",
+    "Add",
+    "From",
+    "Display",
+    "IntoIterator",
+]
+categories = [
+    "development-tools",
+    "development-tools::procedural-macro-helpers",
+    "no-std",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[lib]
+name = "derive_more"
+proc-macro = true
+
+[dependencies.proc-macro2]
+version = "1.0"
+
+[dependencies.quote]
+version = "1.0"
+
+[dependencies.syn]
+version = "2"
+
+[build-dependencies]
+
+[features]
+nightly = []
+add_assign = []
+add = []
+as_mut = []
+as_ref = []
+constructor = []
+deref = []
+deref_mut = []
+display = [
+    "syn/extra-traits",
+]
+error = [
+    "syn/extra-traits",
+]
+from = [
+    "syn/extra-traits",
+]
+from_str = []
+index = []
+index_mut = []
+into = [
+    "syn/extra-traits",
+]
+into_iterator = []
+iterator = []
+mul_assign = [
+    "syn/extra-traits",
+]
+mul = [
+    "syn/extra-traits",
+]
+not = [
+    "syn/extra-traits",
+]
+sum = []
+try_into = [
+    "syn/extra-traits",
+]
+generate-parsing-rs = []
+testing-helpers = []
+track-caller = []
+default = [
+    "add_assign",
+    "add",
+    "as_mut",
+    "as_ref",
+    "constructor",
+    "deref",
+    "deref_mut",
+    "display",
+    "error",
+    "from",
+    "from_str",
+    "index",
+    "index_mut",
+    "into",
+    "into_iterator",
+    "iterator",
+    "mul_assign",
+    "mul",
+    "not",
+    "sum",
+    "try_into",
+]

@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/ricosjp/truck.git",
+  "commit": "487292c3686c4efd4b4c01acef9ff86136f6f630",
+  "subdirectory": "truck-polymesh",
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+}

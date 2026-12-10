@@ -11,12 +11,13 @@ specification is a roadmap, not a list of currently available exporters.
 | **STL (`.stl`), binary** | Yes | Triangle-mesh slicer/import workflows | World-space triangle soup. No standardized units, material, hierarchy, or stable part IDs. Check scale in the receiving application. |
 | **OBJ (`.obj`), Wavefront text** | Yes | Named-object mesh interchange | World-space vertices, normals, face indices, named object groups. No companion `.mtl`/textures or full PBR/material preservation. No standardized units or parametric history. |
 | Separate glTF JSON (`.gltf` + `.bin`) | No | — | The `gltf` format alias currently selects **GLB**, not separate JSON/bin output. |
-| STEP/STP (`.step`) | Experimental | Faceted solid interchange | AP203 faceted B-Rep, mm, product IDs/names. Closed oriented positive-volume meshes required. Not analytic/NURBS solids or CAD history. OpenCascade WASM imports the car with 25 parts / 7124 triangles; not CAD certification. |
+| Mesh STEP/STP (`.step`, `export.create`) | Experimental | Faceted solid interchange | AP203 faceted B-Rep, mm, product IDs/names. Closed oriented positive-volume meshes required. Not analytic/NURBS solids or CAD history. OpenCascade WASM imports the car with 25 parts / 7124 triangles; not CAD certification. |
 | IGES/IGS (`.iges`) | Experimental | Wireframe exchange | IGES 5.3 Type 106 form 12 closed triangle outlines in mm. **Not surfaces or solids**; shared edges are duplicated and parts/materials are lost. |
 | 3MF (`.3mf`) | Experimental | Core mesh/build package | OPC ZIP with named triangle-mesh objects and build items in mm. Closed oriented positive-volume meshes required. No materials, print settings, or manufacturing extensions. |
 | FBX (`.fbx`) | Experimental | DCC mesh interchange | ASCII FBX 7.4; world-space geometry, names, +Z and unit metadata. No materials, UVs, rigging, animation, or binary FBX. Importer support varies. |
 | USD/USDA (`.usda`) | Experimental | OpenUSD mesh interchange | ASCII USDA; world meshes, entity-ID metadata, units/+Z and optional display color. No binary USDC, textures, full PBR network, hierarchy, or CAD history. |
-| USDZ, binary USDC/FBX, analytic STEP/IGES | No | — | Not implemented. Exported mesh data does not reconstruct exact analytic surfaces. |
+| Native B-Rep STEP (`geometry.brep.export.step`) | Experimental | Truck boundary/surface interchange | Genuine surface/topology data, not mesh triangles. Planar enclosure independently valid in OCCT; curved cases not universally qualified. Single entity, no assembly/material/history. No native import tool. |
+| USDZ, binary USDC/FBX, analytic IGES | No | — | Not implemented. Exported mesh data does not reconstruct exact analytic surfaces. |
 
 Create exports explicitly with `export.create`, selecting `glb`, `stl`, `obj`, `step`, `iges`, `3mf`, `fbx`, or `usda` (`usd` is an alias).
 See the [user guide](USER_GUIDE.md#4-inspect-and-export-through-the-cli) for commands.
@@ -34,7 +35,7 @@ and **+Y up**. The local viewer reverses that basis for review coordinates. STL 
 OBJ coordinates remain in the document's length unit and world frame; importers
 must be configured accordingly. STEP/3MF/IGES normalize coordinates to mm; USDA and FBX declare the source unit
 with their format metadata. No current export retains a complete editable CAD
-feature tree; STEP uses faceted rather than analytic B-Rep.
+feature tree; `export.create` STEP uses faceted mesh B-Rep; `geometry.brep.export.step` is the separate native boundary/surface path.
 
 ## Review bundle: a directory, not a ZIP or single model file
 
@@ -118,3 +119,15 @@ node viewer/tests/exchange-fbx.cjs /absolute/path/to/model.fbx 6 1064
 
 This importer check runs without Chromium. OpenUSD/steputils/ZIP/XML checks used
 external test-only tools; these are not application backends or runtime dependencies.
+
+## B-Rep exports
+
+In a B-Rep scene, generic STEP/IGES export is refused instead of silently
+triangulating and labeling it CAD. Use `geometry.brep.export.step` with an entity
+ID. Native output carries topology/parametric surfaces, but intersection leaders
+can be tolerance-fit/polylines; do not claim universal exact analytic interchange.
+Its metadata `verified:false` deliberately does not equate internal structural
+reference checks with independent CAD verification. The external enclosure test
+checks OCCT validity, solids, surface types, bounds and volume. GLB/STL/OBJ/3MF/
+FBX/USDA use a declared lossy Truck 0.05 mm tessellation. The native B-Rep payload
+remains authoritative and survives export failure. See BREP_ENGINEERING.md.

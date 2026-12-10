@@ -1,0 +1,55 @@
+[package]
+name = "truck-shapeops"
+version = "0.4.0"
+edition = "2021"
+description = "Provides boolean operations to Solid"
+homepage = "https://github.com/ricosjp/truck"
+repository = "https://github.com/ricosjp/truck"
+license = "Apache-2.0"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[features]
+default = []
+step-test = [
+    "truck-stepio",
+]
+
+[dependencies.derive_more]
+version = "0.99.18"
+
+[dependencies.rustc-hash]
+version = "2.0.0"
+
+[dependencies.itertools]
+version = "0.13.0"
+
+[dependencies.truck-base]
+version = "0.5.0"
+
+[dependencies.truck-geometry]
+version = "0.5.0"
+
+[dependencies.truck-topology]
+version = "0.6.0"
+default-features = false
+
+[dependencies.truck-meshalgo]
+version = "0.4.0"
+default-features = false
+features = [
+    "tessellation",
+    "analyzers",
+]
+
+[dependencies.truck-geotrait]
+version = "0.4.0"
+
+[dependencies.truck-stepio]
+version = "0.3.0"
+optional = true
+default-features = false
+features = [
+    "derive",
+]

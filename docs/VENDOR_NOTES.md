@@ -31,3 +31,11 @@ relocated to `build_support` (with manifest/include paths and local checksums
 updated). Directories named `build` are omitted by the hosting snapshot system;
 previous incremental caches concealed these missing build scripts. Clean-target
 Rust 1.99.0 builds now exercise these sources.
+
+For the B-Rep integration, 42 new source packages have stronger provenance:
+BREP_VENDOR_SOURCES.json and per-package SPLENDOR-SOURCE.json record repository
+and full commit; license notices and local file checksums are retained. Linux
+library manifests are normalized, including explicit feature removals. Truck STEP
+writer defects and healing stdout diagnostics are narrowly patched and recorded.
+This does not retroactively authenticate older bootstrap dependencies. Run
+`python3 scripts/check-vendor.py` and all quality gates after any vendor change.

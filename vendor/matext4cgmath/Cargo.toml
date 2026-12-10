@@ -1,0 +1,31 @@
+[package]
+name = "matext4cgmath"
+version = "0.1.0"
+edition = "2021"
+authors = [
+    "Yoshinori Tanimura <tanimura@ricos.co.jp>",
+]
+description = "Unofficial third-party cgmath extensions for calculate eigenvalues, operator norms and Iwasawa decomposition."
+homepage = "https://github.com/ricosjp/matext4cgmath"
+repository = "https://github.com/ricosjp/matext4cgmath"
+license = "Apache-2.0"
+keywords = [
+    "cgmath",
+    "graphics",
+    "linear-algebra",
+]
+categories = [
+    "graphics",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.cgmath]
+version = "0.18.0"
+
+[dependencies.num-complex]
+version = "0.4.0"
+
+[dependencies.katexit]
+version = "0.1.2"

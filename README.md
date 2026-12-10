@@ -30,6 +30,23 @@ version-aware edits, annotations, saved work, and troubleshooting.
 **Build/test troubleshooting and a reproducible 25-part car:** [Acceptance report](docs/ACCEPTANCE.md).
 This vendor snapshot is Linux-only; native Windows/macOS builds are not supported.
 
+## Experimental genuine B-Rep
+
+Truck boundary solids now coexist with the Manifold mesh backend. Run the real
+hollow enclosure and persistence/reload check without opening a browser:
+
+```sh
+export SPLENDOR_DATA_DIR="$PWD/.splendor-data/my-brep-enclosure"
+cargo run -p splendor-operations --example brep_enclosure --offline
+cargo run -p splendor-cli -- call geometry.brep.inspect '{"scene_id":"brep_enclosure","entity_id":"outer"}'
+```
+
+Use a fresh directory. This is bounded experimental CAD: transverse B-Rep
+booleans, explicit topology queries, native STEP export and lossy display meshes.
+It is **not** full CAD qualification, exact mass integration or persistent naming
+across Boolean edits. Read the [kernel evaluation](docs/BREP_KERNEL_EVALUATION.md)
+and [engineering report, tools and limitations](docs/BREP_ENGINEERING.md).
+
 ## What file format does Splendor produce?
 
 - **GLB (`.glb`, binary glTF 2.0)** — recommended for review and mesh interchange;
@@ -45,7 +62,8 @@ This vendor snapshot is Linux-only; native Windows/macOS builds are not supporte
 Explicit exports are saved under `$SPLENDOR_DATA_DIR/exports/<export_id>/`;
 review bundles under `$SPLENDOR_DATA_DIR/bundles/<asset_id>/`.
 Editable native work stays in **SQLite plus JSON geometry blobs**, not a single
-portable project file. **Analytic STEP/IGES surfaces, binary FBX/USDC, and USDZ remain unsupported.**
+portable project file. **Native B-Rep STEP is available experimentally via a separate explicit tool;
+analytic IGES, binary FBX/USDC, and USDZ remain unsupported.**
 See [file formats, units, and conversion losses](docs/FILE_FORMATS.md).
 
 ## Target product contract

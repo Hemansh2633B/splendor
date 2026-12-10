@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/rustgd/cgmath.git",
+  "commit": "637c566cc2141203d8d99c03e7ab770796c44f5f",
+  "subdirectory": ".",
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+}

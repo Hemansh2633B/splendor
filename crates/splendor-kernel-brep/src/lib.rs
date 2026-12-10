@@ -1,9 +1,13 @@
-//! Exact Analytic & Parametric Solid B-Rep Kernel (`splendor-kernel-brep`).
+//! Boundary-representation adapters.
 //!
-//! Preserves exact analytic CAD surface semantics (`Plane`, `Cylinder`, `Cone`, `Sphere`, `Torus`),
-//! persistent topological face IDs (e.g., `face.top`, `face.hole.cylindrical`), exact cylindrical
-//! hole/boss diameters across boolean CSG trees, parametric CAD features (`extrude`, `revolve`, `shell`),
-//! and tolerance-controlled tessellation to `MeshData` (`conversion_lossy = true`).
+//! [`TruckBrepKernel`] stores genuine boundary topology and parametric geometry.
+//! [`AnalyticBrepKernel`] is the legacy CSG recipe/Manifold approximation and is
+//! retained only for compatibility. Its descriptors are not surviving CAD faces.
+
+mod feature_graph;
+pub use feature_graph::*;
+mod truck_adapter;
+pub use truck_adapter::*;
 
 use manifold_rust::manifold::Manifold;
 use manifold_rust::types::Error as ManifoldError;
