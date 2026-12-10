@@ -1,0 +1,14 @@
+{
+  "3mf": {
+    "reader": "Python ZIP CRC + XML structure/index checks; not slicer certification",
+    "parts": 81,
+    "triangles": 15636
+  },
+  "usda": {
+    "reader": "Pixar USD Python usd-core",
+    "parts": 81,
+    "triangles": 15636,
+    "up_axis": "Z",
+    "meters_per_unit": 0.001
+  }
+}

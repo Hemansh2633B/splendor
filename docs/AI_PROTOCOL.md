@@ -207,3 +207,25 @@ Initial stable codes include:
 | INTERNAL_ERROR | Unexpected failure | Return correlation ID; retry only when safe |
 
 Error details must be structured and should include backend error codes, affected IDs, measured values, and relevant tolerance settings where available.
+
+## Versioned B-Rep topology references (experimental, schema 1)
+
+Use `geometry.brep.topology.query` with a typed selector to obtain resource/hash/
+backend/schema-scoped references and local-coordinate geometric descriptors.
+`require_unique:true` rejects ambiguous matches; it never picks an arbitrary face.
+Use `geometry.brep.topology.resolve` after edits. `current:null` and `unknown`
+means there is no proven current identity, even if separate semantic candidates
+look plausible. `geometry.brep.topology.lineage` exposes immutable parent evidence;
+Boolean split/merge/deletion is unknown in the pinned Truck adapter.
+
+Read preconditions `expected_scene_version` and `expected_resource_id` reject
+stale query contexts without mutating the scene. New structured errors:
+INVALID_TOPOLOGY_REFERENCE, STALE_TOPOLOGY_REFERENCE, TOPOLOGY_AMBIGUOUS,
+TOPOLOGY_NO_MATCH, UNRESOLVED_TOPOLOGY_DEPENDENCY. Existing ENTITY_NOT_FOUND,
+SCENE_VERSION_CONFLICT, INVALID_ARGUMENT and UNSUPPORTED_CAPABILITY still apply.
+A `topology_guard` feature asserts a reference binds to its DAG input and refuses
+changed resource/hash/backend/kind/ID before reuse/publication. It is not a modifier.
+
+Canonical schemas: `schemas/topology-reference-v1.json`,
+`schemas/topology-lineage-v1.json`, `schemas/topology-selector-v1.json`.
+See [TOPOLOGY_IDENTITY.md](TOPOLOGY_IDENTITY.md) for contracts and uncertainties.

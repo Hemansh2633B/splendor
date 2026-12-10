@@ -1,0 +1,253 @@
+{
+  "$defs": {
+    "BoxRange": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "min": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "DirectionPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "angular_tolerance_rad": {
+          "format": "double",
+          "type": "number"
+        },
+        "direction": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "direction",
+        "angular_tolerance_rad"
+      ],
+      "type": "object"
+    },
+    "DistancePredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "point_mm": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "range_mm": {
+          "$ref": "#/$defs/NumericRange"
+        }
+      },
+      "required": [
+        "point_mm",
+        "range_mm"
+      ],
+      "type": "object"
+    },
+    "NumericRange": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "format": "double",
+          "type": "number"
+        },
+        "min": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "TopologyKind": {
+      "enum": [
+        "vertex",
+        "edge",
+        "face",
+        "shell"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "All populated predicates are ANDed. Unknown fields fail deserialization.",
+  "properties": {
+    "adjacent_face_surface_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "adjacent_ids": {
+      "default": [],
+      "description": "All listed scoped IDs must be adjacent in the current resource.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "area_mm2": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NumericRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "area_tolerance_mm2": {
+      "format": "double",
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "bounds_mm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BoxRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "convexity": {
+      "description": "Reserved typed predicate: currently explicitly unsupported.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "direction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DirectionPredicate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "distance_from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DistancePredicate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "distance_tolerance_mm": {
+      "format": "double",
+      "maximum": 1.0,
+      "minimum": 0.01,
+      "type": "number"
+    },
+    "geometry_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "$ref": "#/$defs/TopologyKind"
+    },
+    "length_mm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NumericRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "normal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DirectionPredicate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "plane_offset_mm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NumericRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "position_mm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BoxRange"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "require_unique": {
+      "default": false,
+      "type": "boolean"
+    },
+    "schema_version": {
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "units": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "units",
+    "distance_tolerance_mm",
+    "area_tolerance_mm2"
+  ],
+  "title": "TopologySelector",
+  "type": "object",
+  "$id": "https://splendor.local/schemas/topology-selector-v1.json"
+}

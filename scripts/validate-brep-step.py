@@ -13,7 +13,7 @@ from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.GProp import GProp_GProps
 from OCP.BRepGProp import BRepGProp
 from OCP.TopExp import TopExp_Explorer
-from OCP.TopAbs import TopAbs_SOLID, TopAbs_FACE
+from OCP.TopAbs import TopAbs_SOLID, TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepAdaptor import BRepAdaptor_Surface
@@ -47,8 +47,22 @@ while explorer.More():
     explorer.Next()
 assert len(surfaces) == 11, 'this planar fixture should retain 11 faces'
 assert all(t.endswith('GeomAbs_Plane') for t in surfaces), surfaces
+def unique_subshapes(kind):
+    # IsSame ignores orientation; shared edge uses count only once.
+    unique = []
+    explorer = TopExp_Explorer(shape, kind)
+    while explorer.More():
+        current = explorer.Current()
+        if not any(current.IsSame(prior) for prior in unique):
+            unique.append(current)
+        explorer.Next()
+    return len(unique)
+
 print(json.dumps({'reader': 'OpenCascade 8.0.1.1.0 Python binding, independent of Truck',
                   'valid': True, 'solids': solids, 'faces': len(surfaces),
+                  'unique_edges': unique_subshapes(TopAbs_EDGE), 'unique_vertices': unique_subshapes(TopAbs_VERTEX),
+                  'step_read_status': 'IFSelect_RetDone', 'transferred_roots': 1,
+                  'truck_comparison': 'Truck structural PASS, geometric INCONCLUSIVE; OCCT validity PASS does not prove lineage or persistent naming',
                   'surface_types': sorted(set(surfaces)), 'volume_mm3': props.Mass(),
                   'bounds_min_mm': lo, 'bounds_max_mm': hi,
                   'volume_tolerance_mm3': 0.001, 'bounds_tolerance_mm': 1e-5}, indent=2))

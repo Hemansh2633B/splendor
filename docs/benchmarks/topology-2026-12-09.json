@@ -1,0 +1,241 @@
+{
+  "backend": "modeling-0.6.0@487292c3+splendor.1",
+  "cases": [
+    {
+      "adjacent_candidates": 4,
+      "changed_rebuilt": [
+        "base",
+        "placed"
+      ],
+      "changed_reused": [
+        "unrelated"
+      ],
+      "edge_candidates": 12,
+      "face_candidates": 6,
+      "process_cumulative_peak_rss": "VmHWM:\t   11300 kB",
+      "rectangular_cuts": 0,
+      "reused_nodes": [
+        "base",
+        "placed",
+        "unrelated"
+      ],
+      "stages": [
+        {
+          "elapsed_us": 970.4159999999999,
+          "stage": "enumeration"
+        },
+        {
+          "elapsed_us": 957.774,
+          "stage": "face_selection"
+        },
+        {
+          "elapsed_us": 867.5300000000001,
+          "stage": "edge_selection"
+        },
+        {
+          "elapsed_us": 925.256,
+          "stage": "adjacency_selection"
+        },
+        {
+          "elapsed_us": 1382.106,
+          "stage": "lineage_retrieval"
+        },
+        {
+          "elapsed_us": 911.33,
+          "stage": "geometry_and_reference_persist"
+        },
+        {
+          "elapsed_us": 1694.945,
+          "stage": "reference_reload_and_validate"
+        },
+        {
+          "elapsed_us": 2722.346,
+          "stage": "feature_rebuild_all_reused"
+        },
+        {
+          "elapsed_us": 5543.946,
+          "stage": "feature_rebuild_changed"
+        }
+      ],
+      "topology_count": 27
+    },
+    {
+      "adjacent_candidates": 4,
+      "changed_rebuilt": [
+        "base",
+        "placed"
+      ],
+      "changed_reused": [
+        "unrelated"
+      ],
+      "edge_candidates": 24,
+      "face_candidates": 10,
+      "process_cumulative_peak_rss": "VmHWM:\t   11860 kB",
+      "rectangular_cuts": 1,
+      "reused_nodes": [
+        "base",
+        "placed",
+        "unrelated"
+      ],
+      "stages": [
+        {
+          "elapsed_us": 2358.659,
+          "stage": "enumeration"
+        },
+        {
+          "elapsed_us": 2353.362,
+          "stage": "face_selection"
+        },
+        {
+          "elapsed_us": 2282.71,
+          "stage": "edge_selection"
+        },
+        {
+          "elapsed_us": 2355.642,
+          "stage": "adjacency_selection"
+        },
+        {
+          "elapsed_us": 3493.216,
+          "stage": "lineage_retrieval"
+        },
+        {
+          "elapsed_us": 2079.2940000000003,
+          "stage": "geometry_and_reference_persist"
+        },
+        {
+          "elapsed_us": 4047.183,
+          "stage": "reference_reload_and_validate"
+        },
+        {
+          "elapsed_us": 2685.403,
+          "stage": "feature_rebuild_all_reused"
+        },
+        {
+          "elapsed_us": 5534.056,
+          "stage": "feature_rebuild_changed"
+        }
+      ],
+      "topology_count": 51
+    },
+    {
+      "adjacent_candidates": 4,
+      "changed_rebuilt": [
+        "base",
+        "placed"
+      ],
+      "changed_reused": [
+        "unrelated"
+      ],
+      "edge_candidates": 36,
+      "face_candidates": 14,
+      "process_cumulative_peak_rss": "VmHWM:\t   12172 kB",
+      "rectangular_cuts": 2,
+      "reused_nodes": [
+        "base",
+        "placed",
+        "unrelated"
+      ],
+      "stages": [
+        {
+          "elapsed_us": 4231.434,
+          "stage": "enumeration"
+        },
+        {
+          "elapsed_us": 4284.175,
+          "stage": "face_selection"
+        },
+        {
+          "elapsed_us": 4219.168,
+          "stage": "edge_selection"
+        },
+        {
+          "elapsed_us": 4225.828,
+          "stage": "adjacency_selection"
+        },
+        {
+          "elapsed_us": 5700.369000000001,
+          "stage": "lineage_retrieval"
+        },
+        {
+          "elapsed_us": 3969.3669999999997,
+          "stage": "geometry_and_reference_persist"
+        },
+        {
+          "elapsed_us": 6849.764,
+          "stage": "reference_reload_and_validate"
+        },
+        {
+          "elapsed_us": 2676.889,
+          "stage": "feature_rebuild_all_reused"
+        },
+        {
+          "elapsed_us": 6034.471,
+          "stage": "feature_rebuild_changed"
+        }
+      ],
+      "topology_count": 75
+    },
+    {
+      "adjacent_candidates": 4,
+      "changed_rebuilt": [
+        "base",
+        "placed"
+      ],
+      "changed_reused": [
+        "unrelated"
+      ],
+      "edge_candidates": 60,
+      "face_candidates": 22,
+      "process_cumulative_peak_rss": "VmHWM:\t   12864 kB",
+      "rectangular_cuts": 4,
+      "reused_nodes": [
+        "base",
+        "placed",
+        "unrelated"
+      ],
+      "stages": [
+        {
+          "elapsed_us": 7872.1810000000005,
+          "stage": "enumeration"
+        },
+        {
+          "elapsed_us": 7810.567,
+          "stage": "face_selection"
+        },
+        {
+          "elapsed_us": 9609.753999999999,
+          "stage": "edge_selection"
+        },
+        {
+          "elapsed_us": 8105.0419999999995,
+          "stage": "adjacency_selection"
+        },
+        {
+          "elapsed_us": 10547.044,
+          "stage": "lineage_retrieval"
+        },
+        {
+          "elapsed_us": 6737.438999999999,
+          "stage": "geometry_and_reference_persist"
+        },
+        {
+          "elapsed_us": 12445.423,
+          "stage": "reference_reload_and_validate"
+        },
+        {
+          "elapsed_us": 2617.997,
+          "stage": "feature_rebuild_all_reused"
+        },
+        {
+          "elapsed_us": 5797.09,
+          "stage": "feature_rebuild_changed"
+        }
+      ],
+      "topology_count": 123
+    }
+  ],
+  "notes": "single-sample baseline; RSS is cumulative process high-water, not allocations; fixture construction excluded",
+  "profile": "debug",
+  "samples_per_case": 1,
+  "schema_version": 1
+}

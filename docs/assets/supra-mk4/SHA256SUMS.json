@@ -1,0 +1,52 @@
+[
+  {
+    "file": "build-report.json",
+    "bytes": 505805,
+    "sha256": "30e728fdb9649141dd04d63661ae397b7a9b3e7d4e1a535298e9f1dfd7fb877e"
+  },
+  {
+    "file": "feature-exercise.json",
+    "bytes": 54296,
+    "sha256": "8e5877b47bf3cd3fdb27f51419575e6c5dc22064bd376cdd0092d32c64d69c95"
+  },
+  {
+    "file": "front-three-quarter.png",
+    "bytes": 167551,
+    "sha256": "e67bf60631f61462f8c5e1e34c5a13bf0799e7d3b82d9386f56ee0806e9cb0da"
+  },
+  {
+    "file": "independent-brep-mount.json",
+    "bytes": 690,
+    "sha256": "d0b2954d2e9baab03bd6117e6f783222b7b9da00ad0c558b18d61da19dff5071"
+  },
+  {
+    "file": "independent-mesh-readers.json",
+    "bytes": 743,
+    "sha256": "735883ebebf1886f0ae837bdf7bdf5570a3564ef3414d419f392c952b1bff5b3"
+  },
+  {
+    "file": "independent-package-readers.json",
+    "bytes": 296,
+    "sha256": "09e0a89b2838a3b62c3b58a83277022247c53d6def3eaab9efe75ac5581c7e2f"
+  },
+  {
+    "file": "model.glb",
+    "bytes": 1795772,
+    "sha256": "11a4947fb24bab4cb3f156deffba63ba9bf0e541ce212fdaf07eb0020cb9d2b7"
+  },
+  {
+    "file": "rear-three-quarter.png",
+    "bytes": 192840,
+    "sha256": "70e6dd019ff376fb2d754e67f4c52c327cef7b1cfcef850b7eea6ff1f490c764"
+  },
+  {
+    "file": "side.png",
+    "bytes": 135396,
+    "sha256": "a70e8ca5e4233a3e95993a864a931442d054d8f97ffac0371a6361311f84f0eb"
+  },
+  {
+    "file": "supra-mk4-project.zip",
+    "bytes": 10841792,
+    "sha256": "774439e54d330bc7290064daa31fdb44bde4191425a01cd1c277ed39cc072cbf"
+  }
+]
