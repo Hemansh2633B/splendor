@@ -83,3 +83,43 @@ jobs:
         with:
           name: brep-acceptance
           path: artifacts/brep
+  supra-acceptance:
+    runs-on: ubuntu-latest
+    env:
+      SPLENDOR_DATA_DIR: .splendor-data/supra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+        working-directory: viewer
+      - run: |
+          mkdir -p artifacts/supra
+          cargo run -p splendor-operations --example supra_mk4 --offline > artifacts/supra/build-report.json
+          node scripts/car-artifacts.cjs artifacts/supra
+          cargo run -p splendor-operations --example supra_feature_exercise --offline > artifacts/supra/feature-exercise.json
+          node viewer/tests/car-readers.cjs artifacts/supra 15636 81
+          python -m pip install usd-core==26.11
+          python scripts/validate-supra-packages.py artifacts/supra
+          cargo build -p splendor-server -p splendor-cli --offline
+          python scripts/verify-supra-project.py
+      - run: |
+          target/debug/splendor-server > artifacts/supra/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3210/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node viewer/tests/supra-review.cjs
+          SPLENDOR_TEST_PARTS=81 SPLENDOR_TEST_PART='high rear wing' SPLENDOR_TEST_SCREENSHOT=artifacts/supra/viewer-controls-smoke.png node viewer/tests/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: supra-acceptance
+          path: artifacts/supra
