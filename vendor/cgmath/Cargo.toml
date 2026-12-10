@@ -1,0 +1,48 @@
+[package]
+name = "cgmath"
+version = "0.18.0"
+authors = [
+    "Rust game-developers",
+]
+license = "Apache-2.0"
+description = "A linear algebra and mathematics library for computer graphics."
+documentation = "https://docs.rs/cgmath"
+homepage = "https://github.com/rustgd/cgmath"
+repository = "https://github.com/rustgd/cgmath"
+keywords = [
+    "gamedev",
+    "math",
+    "matrix",
+    "vector",
+    "quaternion",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[lib]
+name = "cgmath"
+
+[features]
+unstable = []
+swizzle = []
+
+[dependencies.approx]
+version = "0.4"
+
+[dependencies.num-traits]
+version = "0.2"
+
+[dependencies.rand]
+version = "0.8"
+features = [
+    "small_rng",
+]
+optional = true
+
+[dependencies.serde]
+version = "1.0"
+features = [
+    "serde_derive",
+]
+optional = true

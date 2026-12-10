@@ -1,0 +1,37 @@
+[package]
+name = "rayon-core"
+version = "1.12.1"
+authors = [
+    "Niko Matsakis <niko@alum.mit.edu>",
+    "Josh Stone <cuviper@gmail.com>",
+]
+description = "Core APIs for Rayon"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rayon-rs/rayon"
+documentation = "https://docs.rs/rayon/"
+rust-version = "1.63"
+edition = "2021"
+links = "rayon-core"
+build = "build.rs"
+keywords = [
+    "parallel",
+    "thread",
+    "concurrency",
+    "join",
+    "performance",
+]
+categories = [
+    "concurrency",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.crossbeam-deque]
+version = "0.8.1"
+
+[dependencies.crossbeam-utils]
+version = "0.8.0"
+
+[features]
+web_spin_lock = []

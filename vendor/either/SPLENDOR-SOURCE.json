@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/rayon-rs/either.git",
+  "commit": "e3ec2506f97ab27df3fbb284a3459280cb692c97",
+  "subdirectory": ".",
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+}

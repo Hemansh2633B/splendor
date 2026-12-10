@@ -5,6 +5,13 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+schemars.workspace = true
+truck-shapeops = { version = "=0.4.0", default-features = false }
+truck-modeling = "=0.6.0"
+truck-topology = { version = "=0.6.0", default-features = false }
+truck-meshalgo = { version = "=0.4.0", default-features = false, features = ["tessellation", "analyzers", "filters"] }
+truck-stepio = { version = "=0.3.0", default-features = false, features = ["derive"] }
+
 glam = { workspace = true }
 manifold-rust = { workspace = true }
 serde = { workspace = true }

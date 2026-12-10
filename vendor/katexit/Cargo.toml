@@ -1,0 +1,27 @@
+[package]
+name = "katexit"
+description = "Insert KaTeX autorender script into rustdoc"
+documentation = "https://docs.rs/katexit"
+version = "0.1.6"
+edition = "2018"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/termoshtt/katexit"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[lib]
+proc-macro = true
+
+[dependencies.quote]
+version = "1.0.40"
+
+[dependencies.proc-macro2]
+version = "1.0.95"
+
+[dependencies.syn]
+version = "2.0.101"
+features = [
+    "full",
+    "extra-traits",
+]

@@ -1,0 +1,38 @@
+[package]
+name = "rayon"
+version = "1.10.0"
+authors = [
+    "Niko Matsakis <niko@alum.mit.edu>",
+    "Josh Stone <cuviper@gmail.com>",
+]
+description = "Simple work-stealing parallelism for Rust"
+rust-version = "1.63"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/rayon-rs/rayon"
+documentation = "https://docs.rs/rayon/"
+keywords = [
+    "parallel",
+    "thread",
+    "concurrency",
+    "join",
+    "performance",
+]
+categories = [
+    "concurrency",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.rayon-core]
+version = "1.12.1"
+
+[dependencies.either]
+version = "1.0"
+default-features = false
+
+[features]
+web_spin_lock = [
+    "rayon-core/web_spin_lock",
+]

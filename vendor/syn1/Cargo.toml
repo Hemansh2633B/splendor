@@ -1,0 +1,63 @@
+[package]
+name = "syn"
+version = "1.0.109"
+authors = [
+    "David Tolnay <dtolnay@gmail.com>",
+]
+categories = [
+    "development-tools::procedural-macro-helpers",
+    "parser-implementations",
+]
+description = "Parser for Rust source code"
+documentation = "https://docs.rs/syn"
+edition = "2018"
+keywords = [
+    "macros",
+    "syn",
+]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dtolnay/syn"
+rust-version = "1.31"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[features]
+default = [
+    "derive",
+    "parsing",
+    "printing",
+    "clone-impls",
+    "proc-macro",
+]
+derive = []
+full = []
+parsing = []
+printing = [
+    "quote",
+]
+visit = []
+visit-mut = []
+fold = []
+clone-impls = []
+extra-traits = []
+proc-macro = [
+    "proc-macro2/proc-macro",
+    "quote/proc-macro",
+]
+test = []
+
+[dependencies.proc-macro2]
+version = "1.0.46"
+default-features = false
+
+[dependencies.quote]
+version = "1.0"
+optional = true
+default-features = false
+
+[dependencies.unicode-ident]
+version = "1.0"
+
+[lib]
+doc-scrape-examples = false

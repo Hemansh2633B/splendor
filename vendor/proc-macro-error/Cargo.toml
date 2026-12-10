@@ -1,0 +1,47 @@
+[package]
+name = "proc-macro-error"
+version = "1.0.4"
+authors = [
+    "CreepySkeleton <creepy-skeleton@yandex.ru>",
+]
+description = "Almost drop-in replacement to panics in proc-macros"
+repository = "https://gitlab.com/CreepySkeleton/proc-macro-error"
+keywords = [
+    "proc-macro",
+    "error",
+    "errors",
+]
+categories = [
+    "development-tools::procedural-macro-helpers",
+]
+license = "MIT OR Apache-2.0"
+edition = "2018"
+build = "build.rs"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.quote]
+version = "1"
+
+[dependencies.proc-macro2]
+version = "1"
+
+[dependencies.proc-macro-error-attr]
+version = "=1.0.4"
+
+[dependencies.syn]
+version = "1"
+optional = true
+default-features = false
+
+[build-dependencies.version_check]
+version = "0.9"
+
+[features]
+default = [
+    "syn-error",
+]
+syn-error = [
+    "syn",
+]

@@ -1,0 +1,43 @@
+[package]
+name = "crossbeam-epoch"
+version = "0.9.18"
+edition = "2021"
+rust-version = "1.61"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/crossbeam-rs/crossbeam"
+homepage = "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-epoch"
+description = "Epoch-based garbage collection"
+keywords = [
+    "lock-free",
+    "rcu",
+    "atomic",
+    "garbage",
+]
+categories = [
+    "concurrency",
+    "memory-management",
+    "no-std",
+]
+autotests = false
+autobenches = false
+autoexamples = false
+
+[features]
+default = [
+    "std",
+]
+std = [
+    "alloc",
+    "crossbeam-utils/std",
+]
+alloc = []
+nightly = [
+    "crossbeam-utils/nightly",
+]
+loom = [
+    "crossbeam-utils/loom",
+]
+
+[dependencies.crossbeam-utils]
+version = "0.8.18"
+default-features = false

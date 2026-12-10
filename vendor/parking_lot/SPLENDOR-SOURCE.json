@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/Amanieu/parking_lot.git",
+  "commit": "a29dd3d4ff661f73fd5cf638584bc4c5de2ad347",
+  "subdirectory": ".",
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+}

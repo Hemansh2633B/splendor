@@ -1,0 +1,26 @@
+[package]
+name = "thiserror"
+version = "1.0.63"
+authors = [
+    "David Tolnay <dtolnay@gmail.com>",
+]
+categories = [
+    "rust-patterns",
+]
+description = "derive(Error)"
+documentation = "https://docs.rs/thiserror"
+edition = "2021"
+keywords = [
+    "error",
+    "error-handling",
+    "derive",
+]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dtolnay/thiserror"
+rust-version = "1.56"
+autotests = false
+autobenches = false
+autoexamples = false
+
+[dependencies.thiserror-impl]
+version = "=1.0.63"
