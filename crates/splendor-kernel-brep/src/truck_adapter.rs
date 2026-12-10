@@ -330,10 +330,42 @@ impl TruckBrepKernel {
         } else {
             "FAIL"
         };
+        let mut incidence_ok = true;
+        let mut degenerate_lines = 0usize;
+        let mut curved_edges = 0usize;
+        for b in &s.boundary.boundaries {
+            for (i, e) in b.edges.iter().enumerate() {
+                let uses: Vec<_> = b
+                    .faces
+                    .iter()
+                    .flat_map(|f| {
+                        f.boundaries
+                            .iter()
+                            .flatten()
+                            .filter(move |u| u.index == i)
+                            .map(move |u| u.orientation == f.orientation)
+                    })
+                    .collect();
+                if uses.len() != 2 || uses[0] == uses[1] {
+                    incidence_ok = false;
+                }
+                if matches!(e.curve, Curve::Line(_)) {
+                    if (b.vertices[e.vertices.1] - b.vertices[e.vertices.0]).magnitude() < 1e-12 {
+                        degenerate_lines += 1;
+                    }
+                } else {
+                    curved_edges += 1;
+                }
+            }
+        }
         Ok(
-            json!({"structural_closed_manifold":"PASS","curve_surface_consistency":geometry,
+            json!({"vertex_edge_connectivity":"PASS","wire_loop_closure":"PASS","shell_closure":"PASS",
+            "face_edge_incidence":if incidence_ok{"PASS"}else{"FAIL"},"relative_face_orientation":if incidence_ok{"PASS"}else{"FAIL"},
+            "connected_solid_components":"NOT_RUN","component_explanation":"Connected closed boundary shells checked; multiple shells may be cavities, not disconnected solids",
+            "line_edge_degeneracy":if degenerate_lines==0{"PASS"}else{"FAIL"},"degenerate_line_count":degenerate_lines,"unchecked_curved_edge_count":curved_edges,
+            "structural_closed_manifold":"PASS","curve_surface_consistency":geometry,
             "self_intersection":"NOT_RUN","trim_parameter_consistency":"NOT_RUN","outward_orientation":"NOT_RUN","degenerate_geometry":"NOT_RUN",
-            "overall":if geometry=="FAIL" {"FAIL"} else {"INCONCLUSIVE"},"shell_count":s.boundary.boundaries.len(),
+            "overall":if geometry=="FAIL" || !incidence_ok || degenerate_lines>0 {"FAIL"} else {"INCONCLUSIVE"},"shell_count":s.boundary.boundaries.len(),
             "limitations":["Closure is not full geometric validity; intersection-curve IncludeCurve is unimplemented and released revolution IncludeCurve can recurse; both skipped; no self-intersection certification"]}),
         )
     }
@@ -756,3 +788,6 @@ pub fn verify_native_step_structure(bytes: &[u8]) -> Result<(), GeometryError> {
     }
     Ok(())
 }
+
+#[path = "topology_impl.rs"]
+mod topology_impl;
