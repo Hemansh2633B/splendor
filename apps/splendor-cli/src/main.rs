@@ -1,8 +1,19 @@
+mod mcp_config;
 use std::sync::Arc;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut args = std::env::args().skip(1);
     let command = args.next().unwrap_or_else(|| "help".into());
+    if command == "mcp-config" {
+        return mcp_config::run(args);
+    }
+    if matches!(command.as_str(), "help" | "--help" | "-h") {
+        println!("Splendor headless runtime\n  call TOOL JSON\n  mcp\n  mcp-config CLIENT [--data-dir PATH]\nSet SPLENDOR_DATA_DIR to choose local storage. See docs/MCP_SETUP.md.");
+        return Ok(());
+    }
+    if !matches!(command.as_str(), "call" | "mcp") {
+        return Err(format!("Unknown command: {command}. Run splendor-cli --help").into());
+    }
     let root = std::env::var("SPLENDOR_DATA_DIR").unwrap_or_else(|_| ".splendor".into());
     let engine = Arc::new(splendor_operations::Engine::open(root)?);
     match command.as_str() {

@@ -6,6 +6,20 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
 
 > **Project status: experimental Rust implementation.** A headless mechanical-enclosure recipe, immutable scene storage, mesh booleans, QA, GLB review bundles, native MCP stdio, and a bundled local viewer now run. This is not completion of the full product specification. See [run instructions and exact limitations](docs/IMPLEMENTATION.md) and the [105-feature status matrix](docs/FEATURE_STATUS.md).
 
+## Connect your coding agent
+
+Install once, then generate settings for **Claude Code, Codex, OpenCode or Hermes**:
+
+```sh
+cargo install --path apps/splendor-cli --locked --offline
+splendor-cli mcp-config claude --data-dir ./splendor-models
+# Replace claude with codex, opencode or hermes.
+```
+
+Merge the output into your client's configuration and restart it. No cloud account,
+API key or running web server is needed. Absolute paths are generated automatically;
+existing settings are never overwritten. [Client-specific setup and troubleshooting →](docs/MCP_SETUP.md)
+
 ## Quick start
 
 From the repository root on Linux, with Rust **1.99.0** (pinned in `rust-toolchain.toml`),

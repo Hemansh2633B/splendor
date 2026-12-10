@@ -21,9 +21,29 @@ fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
         .error
         .is_none());
     drop(engine);
-    let mut child = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
-        .arg("mcp")
-        .env("SPLENDOR_DATA_DIR", dir.path())
+    // Launch exactly what a client receives, from a different working directory.
+    let generated = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
+        .args(["mcp-config", "claude", "--data-dir"])
+        .arg(dir.path())
+        .output()
+        .unwrap();
+    assert!(generated.status.success());
+    let config: Value = serde_json::from_slice(&generated.stdout).unwrap();
+    let server = &config["mcpServers"]["splendor"];
+    let cwd = tempfile::tempdir().unwrap();
+    let mut child = Command::new(server["command"].as_str().unwrap())
+        .args(
+            server["args"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap()),
+        )
+        .env(
+            "SPLENDOR_DATA_DIR",
+            server["env"]["SPLENDOR_DATA_DIR"].as_str().unwrap(),
+        )
+        .current_dir(cwd.path())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -106,4 +126,40 @@ fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
     );
     child.kill().unwrap();
     child.wait().unwrap();
+}
+
+#[test]
+fn setup_is_side_effect_free_and_rejects_bad_arguments() {
+    let dir = tempfile::tempdir().unwrap();
+    for client in ["claude", "codex", "opencode", "hermes"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
+            .args(["mcp-config", client, "--data-dir", "data with spaces"])
+            .current_dir(dir.path())
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{:?}", out);
+        assert!(String::from_utf8(out.stdout)
+            .unwrap()
+            .contains("data with spaces"));
+    }
+    for args in [
+        vec!["mcp-config"],
+        vec!["mcp-config", "nope"],
+        vec!["mcp-config", "claude", "--data-dir"],
+        vec!["mcp-config", "claude", "--oops"],
+        vec!["mcp-config", "claude", "--data-dir", "x", "extra"],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
+            .args(args)
+            .current_dir(dir.path())
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    assert_eq!(
+        std::fs::read_dir(dir.path()).unwrap().count(),
+        0,
+        "setup must not open a DB or write configuration"
+    );
 }
