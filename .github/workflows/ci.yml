@@ -73,6 +73,7 @@ jobs:
           cargo run -p splendor-operations --example brep_enclosure --offline > artifacts/brep/build-report.json
           python scripts/collect-brep-artifacts.py
           cargo run -p splendor-operations --example brep_bench --offline -- 1 > artifacts/brep/benchmarks.json
+          cargo run -p splendor-operations --example topology_bench --offline > artifacts/brep/topology-benchmarks.json
       - run: |
           sudo apt-get update && sudo apt-get install -y libgl1
           python -m pip install cadquery-ocp-novtk==8.0.1.1.0

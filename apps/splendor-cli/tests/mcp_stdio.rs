@@ -95,6 +95,9 @@ fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
         "geometry.brep.boolean",
         "geometry.brep.validate",
         "geometry.brep.feature.rebuild",
+        "geometry.brep.topology.query",
+        "geometry.brep.topology.resolve",
+        "geometry.brep.topology.lineage",
     ] {
         assert!(list["result"]["tools"]
             .as_array()
@@ -124,6 +127,26 @@ fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
         inspected["data"]["validation"]["structural_closed_manifold"],
         "PASS"
     );
+    send(
+        json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"geometry.brep.topology.query","arguments":{"scene_id":"mcp_brep","entity_id":"box","selector":{"schema_version":1,"kind":"face","units":"mm","distance_tolerance_mm":0.01,"area_tolerance_mm2":0.01,"geometry_type":"plane","normal":{"direction":[0,0,1],"angular_tolerance_rad":0.001},"require_unique":true}}}}),
+    );
+    let selected = unpack(recv());
+    assert!(selected["error"].is_null(), "{selected}");
+    let reference = &selected["data"]["candidates"][0]["reference"];
+    send(
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"geometry.brep.topology.resolve","arguments":{"scene_id":"mcp_brep","entity_id":"box","reference":reference}}}),
+    );
+    assert_eq!(unpack(recv())["data"]["outcome"], "valid");
+    send(
+        json!({"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"geometry.brep.topology.lineage","arguments":{"scene_id":"mcp_brep","entity_id":"box","source_resource_id":reference["resource_id"]}}}),
+    );
+    let lineage = unpack(recv());
+    assert!(lineage["error"].is_null(), "{lineage}");
+    assert!(lineage["data"]["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|r| r["relation"] == "preserved"));
     child.kill().unwrap();
     child.wait().unwrap();
 }
