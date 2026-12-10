@@ -165,7 +165,10 @@ fn primitive_bounds(spec: &PrimitiveSpec) -> BoundingBox3D {
         }
         PrimitiveSpec::Plane { size, thickness } => {
             let hz = 0.5 * thickness.max(0.5);
-            BoundingBox3D::new([-0.5 * size[0], -0.5 * size[1], -hz], [0.5 * size[0], 0.5 * size[1], hz])
+            BoundingBox3D::new(
+                [-0.5 * size[0], -0.5 * size[1], -hz],
+                [0.5 * size[0], 0.5 * size[1], hz],
+            )
         }
     }
 }

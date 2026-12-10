@@ -128,30 +128,17 @@ and complete lock ownership/lease enforcement need hardening.
 
 ## H. Executed validation
 
-- `cargo check --workspace --offline`: passed.
-- `cargo test --workspace --offline`: passed; 18 tests, including Rust enclosure revision,
-  persistence, idempotency/stale edits, MCP stdio annotation retrieval, and job
-  lifecycle tests in addition to unit tests.
-- `npm --prefix viewer run build`: passed, bundled locally.
-- `npm --prefix viewer test`: four pure review-math tests passed (units, measurements,
-  orthographic extents, exact-version pin filtering).
-- `npm --prefix viewer run typecheck`: strict TypeScript checking passed.
-- Generated review manifest and QA findings: validated against canonical schemas
-  with an external test-only JSON Schema validator (not an application backend).
-- `cargo fmt --all -- --check`: blocked, no `cargo-fmt` installed.
-- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: blocked,
-  no `cargo-clippy` installed.
-- Browser smoke script attempted: blocked at Chromium launch by missing
-  `libnspr4.so`. No browser interaction or screenshot success is claimed.
+See [2026-12-09 acceptance report](ACCEPTANCE.md) for current commands and results.
+Rust 1.99.0 workspace build/check/tests, formatting, strict all-target Clippy, four
+viewer unit tests, TypeScript and deterministic bundle build pass locally.
+Chromium smoke now runs on both the enclosure and the 25-part car, including
+camera/selection/visibility controls and forbidden writes. This is not complete
+measurement, annotation persistence, or browser security coverage.
 
-`viewer/tests/smoke.cjs` is runnable with test-only `playwright-core` and
-`@sparticuz/chromium` dependencies plus Chromium system libraries. Full normal-browser security testing is still required.
-
-Additional exchange validation: five Rust profile tests passed; enclosure integration
-exports/verifies all five new profiles. External test-only readers opened USDA
-(OpenUSD), FBX (Three.js), and 3MF (standard ZIP/XML). steputils parsed STEP.
-Full OpenCascade STEP/IGES transfer was blocked by missing `libGL.so.1`; only STEP
-syntax and IGES fixed-record/polyline structure were checked independently.
+Independent car readers recover 25 parts / 7124 triangles from STEP (OpenCascade
+WASM), GLB, FBX and OBJ (Three.js), and USDA (OpenUSD). STL has 7124 triangles;
+3MF ZIP/XML contains 25 objects / 7124 triangles. IGES is only 7124 closed triangle
+outlines, structurally checked; it is not a surface/solid export.
 
 ## I. Reproducibility caveats
 
@@ -160,8 +147,8 @@ The vendored sources were bootstrapped from GitHub snapshots with standalone
 manifests; their snapshot versions are not a claim of crates.io release identity.
 The source tree is tracked for this environment; see VENDOR_NOTES.md. This is not
 a release-grade dependency audit. Proper source revision/registry provenance and
-license review are still required before distribution. CI is supplied but has
-not been executed on GitHub.
+license review are still required before distribution. GitHub CI is required before accepting changes; see the acceptance report for
+the latest observed run.
 
 ## J. Remaining acceptance work
 
@@ -169,5 +156,4 @@ This is a runnable experimental vertical slice, **not completion of the full req
 platform**. Priority next work: proper B-Rep backend; strict end-to-end schema
 validation; atomic non-scene idempotency; scoped locks and replay/merge APIs; bounded
 repair execution; job isolation/admission control; comprehensive GLB validation;
-full browser acceptance of measurements/orthographic/annotation rendering; fmt/clippy
-gates. The 105-item matrix deliberately leaves incomplete features unverified.
+full browser acceptance of measurements/orthographic/annotation rendering. The 105-item matrix deliberately leaves incomplete features unverified.

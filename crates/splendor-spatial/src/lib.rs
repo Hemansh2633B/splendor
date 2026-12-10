@@ -4,12 +4,8 @@
 use glam::DVec3;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use splendor_core::{
-    AxisDirection, BoundingBox3D, LengthUnit, SplendorError, Transform3D,
-};
-use splendor_kernel::{
-    AnalyticSurfaceKind, GeometryHandle, MeshData, TopologicalFaceDescriptor,
-};
+use splendor_core::{AxisDirection, BoundingBox3D, LengthUnit, SplendorError, Transform3D};
+use splendor_kernel::{AnalyticSurfaceKind, GeometryHandle, MeshData, TopologicalFaceDescriptor};
 use splendor_kernel_mesh::ManifoldMeshKernel;
 use splendor_scene::{ConstraintKind, SceneConstraint, SceneDocument};
 
@@ -132,13 +128,7 @@ pub fn execute_semantic_query(
         if let Some(gref) = ent.authoritative_geometry() {
             if let Some(handle) = geometries(&gref.resource_id) {
                 for face in handle.payload.faces() {
-                    if matches_face(
-                        face,
-                        &world_tf,
-                        query,
-                        min_diam_scene,
-                        max_diam_scene,
-                    ) {
+                    if matches_face(face, &world_tf, query, min_diam_scene, max_diam_scene) {
                         entity_face_hit = true;
                         let w_orig = world_tf.transform_point(face.origin);
                         let w_dir = DVec3::from_array(world_tf.transform_vector(face.direction))
@@ -229,7 +219,8 @@ fn matches_face(
     }
     if let Some(axis) = query.normal_axis {
         let target = DVec3::from_array(axis.unit_vector());
-        let w_dir = DVec3::from_array(world_tf.transform_vector(face.direction)).normalize_or_zero();
+        let w_dir =
+            DVec3::from_array(world_tf.transform_vector(face.direction)).normalize_or_zero();
         let dot = if face.surface_kind == AnalyticSurfaceKind::Cylinder {
             // Cylindrical axis is unsigned (+/- axis)
             w_dir.dot(target).abs()
@@ -428,8 +419,8 @@ pub fn resolve_placement(
         .to_array();
 
     let mut next_local = target.local_transform;
-    for i in 0..3 {
-        next_local.translation[i] += local_delta[i];
+    for (value, delta) in next_local.translation.iter_mut().zip(local_delta) {
+        *value += delta;
     }
 
     let resolved_world_bounds = BoundingBox3D::new(
@@ -576,21 +567,20 @@ pub fn evaluate_contact(
     let tol = contact_tolerance.max(1e-3);
     let in_contact = !clr.is_intersecting && clr.minimum_surface_gap <= tol;
 
-    let estimated_contact_point = if let (Some(ba), Some(bb)) =
-        (mesh_a_world.bounds(), mesh_b_world.bounds())
-    {
-        if ba.intersects(&bb, tol) {
-            Some([
-                0.5 * (ba.min[0].max(bb.min[0]) + ba.max[0].min(bb.max[0])),
-                0.5 * (ba.min[1].max(bb.min[1]) + ba.max[1].min(bb.max[1])),
-                0.5 * (ba.min[2].max(bb.min[2]) + ba.max[2].min(bb.max[2])),
-            ])
+    let estimated_contact_point =
+        if let (Some(ba), Some(bb)) = (mesh_a_world.bounds(), mesh_b_world.bounds()) {
+            if ba.intersects(&bb, tol) {
+                Some([
+                    0.5 * (ba.min[0].max(bb.min[0]) + ba.max[0].min(bb.max[0])),
+                    0.5 * (ba.min[1].max(bb.min[1]) + ba.max[1].min(bb.max[1])),
+                    0.5 * (ba.min[2].max(bb.min[2]) + ba.max[2].min(bb.max[2])),
+                ])
+            } else {
+                None
+            }
         } else {
             None
-        }
-    } else {
-        None
-    };
+        };
 
     ContactReport {
         entity_a: entity_a.to_string(),

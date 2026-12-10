@@ -189,7 +189,8 @@ fn render_viewport_into(
     };
     let center = DVec3::from_array(bounds.center());
     let dims = bounds.dimensions();
-    let radius = (0.5 * (dims[0] * dims[0] + dims[1] * dims[1] + dims[2] * dims[2]).sqrt()).max(1.0);
+    let radius =
+        (0.5 * (dims[0] * dims[0] + dims[1] * dims[1] + dims[2] * dims[2]).sqrt()).max(1.0);
 
     let eye = center + preset.eye_direction() * (radius * 3.0);
     let view = DMat4::look_at_rh(eye, center, preset.up_vector());
@@ -234,7 +235,11 @@ fn render_viewport_into(
     }
 
     // Painter's algorithm sort: back-to-front (smaller view-space z is farther away)
-    tris.sort_by(|a, b| a.depth.partial_cmp(&b.depth).unwrap_or(std::cmp::Ordering::Equal));
+    tris.sort_by(|a, b| {
+        a.depth
+            .partial_cmp(&b.depth)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
 
     // Cap SVG polygon count for huge meshes to keep diagnostic SVG compact and fast
     let step = (tris.len() / 6_000).max(1);

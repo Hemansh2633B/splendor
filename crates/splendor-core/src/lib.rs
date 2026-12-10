@@ -514,7 +514,9 @@ impl BoundingBox3D {
     }
 
     pub fn intersects(&self, other: &Self, tolerance: f64) -> bool {
-        (0..3).all(|i| self.min[i] <= other.max[i] + tolerance && self.max[i] + tolerance >= other.min[i])
+        (0..3).all(|i| {
+            self.min[i] <= other.max[i] + tolerance && self.max[i] + tolerance >= other.min[i]
+        })
     }
 
     /// Minimum Euclidean distance between two AABBs (`0.0` if overlapping or touching).

@@ -121,7 +121,7 @@ impl PrimitiveSpec {
             Self::Cube { size } => pos(size, "size")?,
             Self::Sphere { radius, segments } => {
                 pos(radius, "radius")?;
-                if segments < 6 || segments > 512 {
+                if !(6..=512).contains(&segments) {
                     return Err(GeometryError::InvalidParameter(
                         "Sphere segments must be in 6..=512.".to_string(),
                     ));
@@ -134,7 +134,7 @@ impl PrimitiveSpec {
             } => {
                 pos(radius, "radius")?;
                 pos(height, "height")?;
-                if segments < 6 || segments > 512 {
+                if !(6..=512).contains(&segments) {
                     return Err(GeometryError::InvalidParameter(
                         "Cylinder segments must be in 6..=512.".to_string(),
                     ));
@@ -157,7 +157,7 @@ impl PrimitiveSpec {
                     ));
                 }
                 pos(height, "height")?;
-                if segments < 6 || segments > 512 {
+                if !(6..=512).contains(&segments) {
                     return Err(GeometryError::InvalidParameter(
                         "Cone segments must be in 6..=512.".to_string(),
                     ));
@@ -178,7 +178,8 @@ impl PrimitiveSpec {
                 }
                 if !(8..=512).contains(&major_segments) || !(6..=512).contains(&minor_segments) {
                     return Err(GeometryError::InvalidParameter(
-                        "Torus segments must be in 8..=512 (major) and 6..=512 (minor).".to_string(),
+                        "Torus segments must be in 8..=512 (major) and 6..=512 (minor)."
+                            .to_string(),
                     ));
                 }
             }
@@ -193,7 +194,7 @@ impl PrimitiveSpec {
                         "Capsule cylinder_height must be finite and >= 0.".to_string(),
                     ));
                 }
-                if segments < 8 || segments > 512 {
+                if !(8..=512).contains(&segments) {
                     return Err(GeometryError::InvalidParameter(
                         "Capsule segments must be in 8..=512.".to_string(),
                     ));
@@ -274,7 +275,10 @@ impl Profile2D {
                 let mut ring = Vec::with_capacity(*segments as usize);
                 for i in 0..*segments {
                     let theta = 2.0 * std::f64::consts::PI * (i as f64) / (*segments as f64);
-                    ring.push([center[0] + radius * theta.cos(), center[1] + radius * theta.sin()]);
+                    ring.push([
+                        center[0] + radius * theta.cos(),
+                        center[1] + radius * theta.sin(),
+                    ]);
                 }
                 Ok(vec![ring])
             }
@@ -439,10 +443,7 @@ impl MeshData {
             .collect();
 
         let indices = if det_negative {
-            self.indices
-                .iter()
-                .map(|t| [t[0], t[2], t[1]])
-                .collect()
+            self.indices.iter().map(|t| [t[0], t[2], t[1]]).collect()
         } else {
             self.indices.clone()
         };
@@ -849,7 +850,9 @@ impl GeometryError {
             Self::RepresentationMismatch { expected, actual } => SplendorError::invalid_argument(
                 format!("Expected '{expected}' geometry handle, received '{actual}'."),
             ),
-            Self::BooleanFailed { backend, reason } => SplendorError::kernel_failure(&backend, reason),
+            Self::BooleanFailed { backend, reason } => {
+                SplendorError::kernel_failure(&backend, reason)
+            }
             Self::InvalidTopology(msg) => SplendorError::new(ErrorCode::TopologyInvalid, msg),
             Self::KernelFailure(msg) => SplendorError::kernel_failure(backend, msg),
         }

@@ -11,7 +11,7 @@ specification is a roadmap, not a list of currently available exporters.
 | **STL (`.stl`), binary** | Yes | Triangle-mesh slicer/import workflows | World-space triangle soup. No standardized units, material, hierarchy, or stable part IDs. Check scale in the receiving application. |
 | **OBJ (`.obj`), Wavefront text** | Yes | Named-object mesh interchange | World-space vertices, normals, face indices, named object groups. No companion `.mtl`/textures or full PBR/material preservation. No standardized units or parametric history. |
 | Separate glTF JSON (`.gltf` + `.bin`) | No | — | The `gltf` format alias currently selects **GLB**, not separate JSON/bin output. |
-| STEP/STP (`.step`) | Experimental | Faceted solid interchange | AP203 faceted B-Rep, mm, product IDs/names. Closed oriented positive-volume meshes required. Not analytic/NURBS solids or CAD history. Full CAD-reader validation remains blocked. |
+| STEP/STP (`.step`) | Experimental | Faceted solid interchange | AP203 faceted B-Rep, mm, product IDs/names. Closed oriented positive-volume meshes required. Not analytic/NURBS solids or CAD history. OpenCascade WASM imports the car with 25 parts / 7124 triangles; not CAD certification. |
 | IGES/IGS (`.iges`) | Experimental | Wireframe exchange | IGES 5.3 Type 106 form 12 closed triangle outlines in mm. **Not surfaces or solids**; shared edges are duplicated and parts/materials are lost. |
 | 3MF (`.3mf`) | Experimental | Core mesh/build package | OPC ZIP with named triangle-mesh objects and build items in mm. Closed oriented positive-volume meshes required. No materials, print settings, or manufacturing extensions. |
 | FBX (`.fbx`) | Experimental | DCC mesh interchange | ASCII FBX 7.4; world-space geometry, names, +Z and unit metadata. No materials, UVs, rigging, animation, or binary FBX. Importer support varies. |
@@ -99,13 +99,14 @@ readiness, or CAD editability. QA findings disclose checks that were not run.
 
 ## Exchange acceptance evidence
 
-The enclosure produces 6 mesh parts / 1064 triangles. OpenUSD independently read
-its USDA, and Three.js independently read its ASCII FBX. Standard ZIP/XML readers
-validated the 3MF package/model. steputils parsed the STEP entity records, and a
-separate fixed-record check found 1064 closed IGES triangle polylines. Full
-OpenCascade STEP/IGES reading was attempted but blocked by missing `libGL.so.1`.
-These are experimental profiles, not universal application compatibility promises.
-See [ADR-0004](decisions/ADR-0004-mesh-exchange-formats.md).
+The car produces 25 mesh parts / 7124 triangles. OpenCascade WASM independently
+imports its STEP, Three.js imports GLB/FBX/OBJ/STL, and OpenUSD reads USDA. ZIP/XML
+checks find 25 objects and 7124 triangles in 3MF. IGES contains 7124 closed triangle
+polylines; no surface/solid validation is claimed. The independent STEP check
+caught and fixed an earlier boundary-only FACE bug: faces now include explicit
+supporting planes. These are experimental profiles, not universal application
+compatibility promises. See [acceptance report](ACCEPTANCE.md) and
+[ADR-0004](decisions/ADR-0004-mesh-exchange-formats.md).
 
 For a repeatable independent FBX importer check after exporting, run:
 

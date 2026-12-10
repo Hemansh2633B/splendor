@@ -12,6 +12,7 @@
     "@sparticuz/chromium": "158.0.1",
     "@types/three": "^0.183.1",
     "esbuild": "0.28.2",
+    "occt-import-js": "0.0.23",
     "playwright-core": "1.65.2",
     "typescript": "5.8.3"
   }

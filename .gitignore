@@ -13,3 +13,6 @@
 Unselected files/
 
 /.splendor/
+
+# Reproducible car acceptance exports and screenshots
+/artifacts/

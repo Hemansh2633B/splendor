@@ -45,11 +45,7 @@ impl ManifoldMeshKernel {
                 "Invalid MeshGLP vertex stride < 3.".to_string(),
             ));
         }
-        let n_verts = if stride == 0 {
-            0
-        } else {
-            gl.vert_properties.len() / stride
-        };
+        let n_verts = gl.vert_properties.len().checked_div(stride).unwrap_or(0);
         let mut positions = Vec::with_capacity(n_verts);
         for i in 0..n_verts {
             let base = i * stride;
@@ -131,7 +127,9 @@ impl ManifoldMeshKernel {
     pub fn build_primitive_manifold(spec: &PrimitiveSpec) -> Result<Manifold, GeometryError> {
         spec.validate()?;
         let m = match *spec {
-            PrimitiveSpec::Box { size } => Manifold::cube(Vec3::new(size[0], size[1], size[2]), true),
+            PrimitiveSpec::Box { size } => {
+                Manifold::cube(Vec3::new(size[0], size[1], size[2]), true)
+            }
             PrimitiveSpec::Cube { size } => Manifold::cube(Vec3::new(size, size, size), true),
             PrimitiveSpec::Sphere { radius, segments } => Manifold::sphere(radius, segments as i32),
             PrimitiveSpec::Cylinder {
@@ -168,8 +166,7 @@ impl ManifoldMeshKernel {
                 // Construct exact circular cross-section at x = major_radius and revolve 360 degrees
                 let mut ring = Vec::with_capacity(minor_segments as usize);
                 for i in 0..minor_segments {
-                    let theta =
-                        2.0 * std::f64::consts::PI * (i as f64) / (minor_segments as f64);
+                    let theta = 2.0 * std::f64::consts::PI * (i as f64) / (minor_segments as f64);
                     ring.push(Vec2::new(
                         major_radius + minor_radius * theta.cos(),
                         minor_radius * theta.sin(),
@@ -184,8 +181,8 @@ impl ManifoldMeshKernel {
                 segments,
             } => {
                 let half_h = 0.5 * cylinder_height;
-                let top_sphere =
-                    Manifold::sphere(radius, segments as i32).translate(Vec3::new(0.0, 0.0, half_h));
+                let top_sphere = Manifold::sphere(radius, segments as i32)
+                    .translate(Vec3::new(0.0, 0.0, half_h));
                 if cylinder_height <= 1e-9 {
                     top_sphere
                 } else {
@@ -360,15 +357,10 @@ impl ManifoldMeshKernel {
                 let sy = inner_y / size[1];
                 let sz = (size[2] - 2.0 * wall_thickness).max(0.1 * wall_thickness) / size[2];
                 let inner = if *open_top {
-                    let scaled = solid
+                    solid
                         .translate(Vec3::new(-center[0], -center[1], -center[2]))
                         .scale(Vec3::new(sx, sy, 1.0))
-                        .translate(Vec3::new(
-                            center[0],
-                            center[1],
-                            center[2] + *wall_thickness,
-                        ));
-                    scaled
+                        .translate(Vec3::new(center[0], center[1], center[2] + *wall_thickness))
                 } else {
                     solid
                         .translate(Vec3::new(-center[0], -center[1], -center[2]))
@@ -387,8 +379,9 @@ impl ManifoldMeshKernel {
                 Err(GeometryError::UnsupportedOperation {
                     backend: MESH_BACKEND_NAME.to_string(),
                     operation: "fillet_or_chamfer".to_string(),
-                    reason: "Exact edge fillet/chamfer requires B-Rep topology or SDF smooth blending."
-                        .to_string(),
+                    reason:
+                        "Exact edge fillet/chamfer requires B-Rep topology or SDF smooth blending."
+                            .to_string(),
                 })
             }
         }
@@ -408,8 +401,7 @@ impl ManifoldMeshKernel {
         let mesh = extract_mesh(geometry)?;
         let m = Self::mesh_data_to_manifold(mesh)?;
         let simplified = m.simplify(tolerance_mm);
-        let out_mesh =
-            Self::manifold_to_mesh_data(&simplified, RepresentationFamily::Mesh, true)?;
+        let out_mesh = Self::manifold_to_mesh_data(&simplified, RepresentationFamily::Mesh, true)?;
         let faces = infer_planar_face_descriptors(&out_mesh);
         Ok(GeometryHandle::new(
             new_id("geom"),

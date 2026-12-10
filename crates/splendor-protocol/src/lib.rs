@@ -153,16 +153,23 @@ pub fn normalize_tool_invocation(
     tool_name: &str,
     mut raw_args: serde_json::Map<String, serde_json::Value>,
 ) -> Result<ToolRequestEnvelope, SplendorError> {
-    if raw_args.get("operation").is_some_and(serde_json::Value::is_object) {
-        let env: ToolRequestEnvelope =
-            serde_json::from_value(serde_json::Value::Object(raw_args)).map_err(|e| {
+    if raw_args
+        .get("operation")
+        .is_some_and(serde_json::Value::is_object)
+    {
+        let env: ToolRequestEnvelope = serde_json::from_value(serde_json::Value::Object(raw_args))
+            .map_err(|e| {
                 SplendorError::new(
                     ErrorCode::InvalidArgument,
                     format!("Malformed ToolRequestEnvelope: {e}"),
                 )
             })?;
         env.validate()?;
-        if env.operation.tool_name != tool_name { return Err(SplendorError::invalid_argument("Envelope tool_name does not match invoked tool")); }
+        if env.operation.tool_name != tool_name {
+            return Err(SplendorError::invalid_argument(
+                "Envelope tool_name does not match invoked tool",
+            ));
+        }
         return Ok(env);
     }
 
