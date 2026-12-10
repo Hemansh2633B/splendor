@@ -677,8 +677,8 @@ where
 {
     vertices_on_divisor
         .iter()
-        .for_each(|(_, (_, uv))| print!("{:?} ", surface.subs(uv.x, uv.y)));
-    println!();
+        .for_each(|(_, (_, uv))| eprint!("{:?} ", surface.subs(uv.x, uv.y)));
+    eprintln!();
     let make_edge = move |p: &[(f64, (usize, Point2))]| {
         let ((_, (v0, uv0)), (_, (v1, uv1))) = (p[0], p[1]);
         let pcurve = PCurve::new(Line(uv0, uv1), surface.clone());
