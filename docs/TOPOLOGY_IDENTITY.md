@@ -312,3 +312,40 @@ delete history, transitive lineage composition, arbitrary historical operation
 search, exact curved descriptors, topology-consuming modifiers, world-coordinate
 selector transformation, self-intersection certification, or cross-backend naming.
 No entire semantic-topology catalog item is marked VERIFIED from these fixtures.
+
+## Executed verification checkpoint
+
+Implementation checkpoint `e43f8cda16133d97a3b06d84e7879c8ec05081c4` passed all four
+GitHub jobs in [run 48508545527](https://github.com/Hemansh2633B/splendor/actions/runs/48508545527):
+Rust format/check/tests/strict Clippy/vendor integrity, viewer tests/typecheck/
+deterministic bundle, car eight-format/browser acceptance, and B-Rep independent
+OCCT acceptance. Final-head CI is reported in the handoff, not inferred from this
+checkpoint. A follow-up test strengthens multi-reference reload and full accepted
+scene equality after failed guarded reconstruction.
+
+Local executed commands (Rust 1.99, Linux; local build uses BFD linker):
+
+- `cargo test --workspace --offline`: **37 passing**, no failed tests.
+- `cargo clippy --workspace --all-targets --all-features --offline -- -D warnings`: passed.
+- `cargo check --workspace --offline`, `cargo fmt --all -- --check`: passed.
+- `cargo build --workspace --release --offline`: passed.
+- `python scripts/check-vendor.py`: **177 packages passed**, no vendor edits.
+- `npm --prefix viewer ci`, `npm --prefix viewer test` (**4 tests**),
+  `npm --prefix viewer run typecheck`, `npm --prefix viewer run build`: passed.
+- `git diff --exit-code -- viewer/bundle`: passed (deterministic bundle unchanged).
+- `cargo run -p splendor-operations --example topology_bench --offline`: four
+  fixture sizes completed, no failed stages. Cumulative process VmHWM at 0/1/2/4
+  cuts: **11300/11860/12172/12864 KiB**, not per-stage memory usage.
+- `cargo run -p splendor-kernel-brep --example topology_schemas --offline`: emitted
+  canonical schemas; snapshot regression compares them with runtime Rust types.
+- Fresh-directory `brep_enclosure`, artifact collector and test-only native OCCT
+  validator executed successfully. Script needed a binding-compatible IsSame
+  enumeration rather than the unavailable OCCT8 Python IndexedMap alias; this
+  counts unique subshapes without confusing repeated oriented uses with edges.
+
+Changed modules: core error codes; kernel topology-dependency error; B-Rep typed
+models, descriptor/selector/resolve implementation, safe QA and feature guard;
+operations routes/schemas; MCP catalog/stdio regression; new kernel/engine tests;
+benchmark/schema examples; test-only OCCT script and CI artifact benchmark stage.
+Documentation/schema snapshots and measured reports are additive. Scene/storage
+formats, mesh/SDF implementations, viewer and MCP setup generator are unchanged.

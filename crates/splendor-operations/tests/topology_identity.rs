@@ -29,6 +29,17 @@ fn versioned_selection_resolve_reload_lineage_and_failed_guard_are_atomic() {
         "geometry.brep.topology.query",
         json!({"scene_id":"identity","entity_id":"box","expected_scene_version":version,"selector":selector()}),
     );
+    let all = invoke(
+        &e,
+        "geometry.brep.topology.query",
+        json!({"scene_id":"identity","entity_id":"box","selector":{"schema_version":1,"kind":"face","units":"mm","distance_tolerance_mm":0.01,"area_tolerance_mm2":0.01}}),
+    );
+    let saved_references: Vec<Value> = all["candidates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["reference"].clone())
+        .collect();
     let reference = selected["candidates"][0]["reference"].clone();
     let resource = reference["resource_id"].clone();
     let valid = invoke(
@@ -39,6 +50,16 @@ fn versioned_selection_resolve_reload_lineage_and_failed_guard_are_atomic() {
     assert_eq!(valid["outcome"], "valid");
     drop(e);
     let e = Engine::open(dir.path()).unwrap();
+    for saved in saved_references.iter().take(3) {
+        assert_eq!(
+            invoke(
+                &e,
+                "geometry.brep.topology.resolve",
+                json!({"scene_id":"identity","entity_id":"box","reference":saved})
+            )["outcome"],
+            "valid"
+        );
+    }
     assert_eq!(
         invoke(
             &e,
@@ -122,6 +143,7 @@ fn versioned_selection_resolve_reload_lineage_and_failed_guard_are_atomic() {
         .code,
         ErrorCode::SceneVersionConflict
     );
+    let accepted = serde_json::to_value(e.scene("identity", "main").unwrap()).unwrap();
     let failed=e.invoke("geometry.brep.feature.rebuild",json!({"scene_id":"identity","entity_id":"box","expected_scene_version":current,"plan":{"features":{"new":{"kind":"primitive","spec":{"primitive":"box","size":[101,70,30]}},"guard":{"kind":"topology_guard","input":"new","reference":reference}},"output":"guard"}}));
     assert_eq!(
         failed.error.unwrap().code,
@@ -130,4 +152,8 @@ fn versioned_selection_resolve_reload_lineage_and_failed_guard_are_atomic() {
     assert_eq!(e.scene("identity", "main").unwrap().version_id, current);
     assert_eq!(e.invoke("geometry.brep.primitive.create",json!({"scene_id":"identity","expected_scene_version":version,"spec":{"primitive":"cube","size":1}})).error.unwrap().code,ErrorCode::SceneVersionConflict);
     assert_eq!(e.scene("identity", "main").unwrap().version_id, current);
+    assert_eq!(
+        serde_json::to_value(e.scene("identity", "main").unwrap()).unwrap(),
+        accepted
+    );
 }
