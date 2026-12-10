@@ -650,7 +650,7 @@ pub enum AnalyticSurfaceKind {
     FreeformOrSampled,
 }
 
-/// Exact Parametric B-Rep CSG / Feature solid tree stored in `GeometryPayload::Brep`.
+/// Legacy analytic CSG recipe (not a trimmed boundary solid) stored in `GeometryPayload::Brep`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "node_kind", rename_all = "snake_case")]
 pub enum BrepNode {
@@ -721,8 +721,15 @@ pub enum GeometryPayload {
         solid: BrepNode,
         tolerance_mm: f64,
         faces: Vec<TopologicalFaceDescriptor>,
-        /// Cached watertight Manifold preview mesh used for fast exact-tolerance boolean verification & bounds.
+        /// Legacy mesh preview; not an exact B-Rep verification result.
         cached_manifold_mesh: MeshData,
+    },
+    /// Versioned genuine boundary topology. Internal JSON contains backend geometry,
+    /// connectivity and persisted opaque public topology IDs, never a recipe/mesh.
+    BrepSolid {
+        schema_version: u32,
+        backend_schema: String,
+        topology: serde_json::Value,
     },
     Mesh {
         mesh: MeshData,
@@ -738,7 +745,7 @@ pub enum GeometryPayload {
 impl GeometryPayload {
     pub fn representation(&self) -> RepresentationFamily {
         match self {
-            Self::Brep { .. } => RepresentationFamily::Brep,
+            Self::Brep { .. } | Self::BrepSolid { .. } => RepresentationFamily::Brep,
             Self::Mesh { .. } => RepresentationFamily::Mesh,
             Self::Sdf { .. } => RepresentationFamily::Sdf,
         }
@@ -747,6 +754,7 @@ impl GeometryPayload {
     pub fn faces(&self) -> &[TopologicalFaceDescriptor] {
         match self {
             Self::Brep { faces, .. } | Self::Mesh { faces, .. } | Self::Sdf { faces, .. } => faces,
+            Self::BrepSolid { .. } => &[],
         }
     }
 }
