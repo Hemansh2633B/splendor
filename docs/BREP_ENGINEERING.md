@@ -222,20 +222,33 @@ Raw records: [brep-2026-12-09.json](benchmarks/brep-2026-12-09.json).
 
 | Stage | 1 cut | 2 cuts | 4 cuts |
 |---|---:|---:|---:|
-| Primitive creation | 891.7 | 972.0 | 1053.6 |
-| Sequential booleans total | 8479.2 | 22531.1 | 66535.6 |
-| Tessellation | 5731.0 | 13998.9 | 26030.1 |
-| Mass estimate (includes tessellation) | 5688.5 | 14040.3 | 26263.1 |
-| STEP export + structural check | 2828.0 | 4553.3 | 8088.6 |
-| Geometry persistence | 1995.1 | 3372.2 | 5603.7 |
-| Geometry reload | 2107.0 | 3190.3 | 5484.0 |
-| Application reopen | 540.6 | 599.9 | 617.2 |
-| Scene metadata reload | 316.4 | 443.2 | 552.4 |
-| Scene geometry reconstruction/inspection | 7571.2 | 16853.5 | 32670.8 |
+| Primitive creation | 929.9 | 978.3 | 1060.7 |
+| Sequential booleans total | 8607.8 | 22682.5 | 71422.1 |
+| Tessellation | 5852.4 | 14251.7 | 27634.1 |
+| Mass estimate (includes tessellation) | 5785.0 | 13970.3 | 27599.6 |
+| STEP export + structural check | 2854.7 | 4857.5 | 8780.4 |
+| Geometry persistence | 2112.3 | 3844.0 | 6476.1 |
+| Geometry reload | 2129.7 | 3407.9 | 6288.3 |
+| Application reopen | 590.6 | 598.5 | 918.1 |
+| Scene metadata reload | 354.3 | 430.8 | 654.9 |
+| Scene geometry reconstruction/inspection | 7754.5 | 17067.6 | 33674.7 |
 
 First samples produced 48/124/196 display triangles respectively. Tessellation
 counts can vary with backend ordering/numerics; benchmark records carry actual
 input/output complexity. Maximum process VmHWM over the three samples per case
-was 17580/19808/24284 KiB. This is **cumulative process high-water RSS**, not a
+was 18000/20232/25092 KiB. This is **cumulative process high-water RSS**, not a
 per-operation allocation metric. No premature optimization or performance claim
 against unbuilt candidates is made.
+
+## Executed verification checkpoint
+
+Initial integration `0d1ebdb` passed all four GitHub jobs in run
+[48485414692](https://github.com/Hemansh2633B/splendor/actions/runs/48485414692):
+Rust, viewer, car acceptance (all eight formats), B-Rep/independent OCCT acceptance.
+A subsequent provenance fix persists transformed operands and propagates original
+invalidated topology IDs; its targeted tests and strict workspace Clippy passed.
+Final CI status is reported at handoff rather than inferred from the earlier run.
+Local viewer smoke rendered the real single enclosure with camera/wireframe/bounds/
+selection/isolation and no page errors. Local viewer tests (4), typecheck/build,
+and unchanged checked-in bundle passed. The Rust workspace suite has 29 passing
+tests. Benchmark records above were regenerated after the provenance fix (9/9).
