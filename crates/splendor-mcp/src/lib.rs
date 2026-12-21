@@ -26,6 +26,8 @@ pub const TOOLS: &[&str] = &[
     "geometry.brep.validate",
     "geometry.brep.mass_properties",
     "geometry.brep.topology.query",
+    "geometry.brep.topology.resolve",
+    "geometry.brep.topology.lineage",
     "geometry.brep.face.inspect",
     "geometry.brep.edge.inspect",
     "geometry.brep.tessellate",

@@ -6,7 +6,10 @@ use splendor_core::{new_id, sha256_hex, SplendorError, Transform3D};
 use splendor_kernel::{
     BooleanOperation, GeometryHandle, GeometryKernel, GeometryPayload, MeshData, PrimitiveSpec,
 };
-use splendor_kernel_brep::{TruckBrepKernel, TRUCK_BACKEND, TRUCK_VERSION};
+use splendor_kernel_brep::{
+    TopologyReference, TopologyScope, TopologySelector, TruckBrepKernel, TRUCK_BACKEND,
+    TRUCK_VERSION,
+};
 use splendor_kernel_mesh::ManifoldMeshKernel;
 use splendor_protocol::{normalize_tool_invocation, ToolRequestEnvelope, ToolResponseEnvelope};
 use splendor_scene::*;
@@ -508,6 +511,8 @@ impl Engine {
                     | "geometry.brep.validate"
                     | "geometry.brep.mass_properties"
                     | "geometry.brep.topology.query"
+                    | "geometry.brep.topology.resolve"
+                    | "geometry.brep.topology.lineage"
                     | "geometry.brep.face.inspect"
                     | "geometry.brep.edge.inspect"
                     | "geometry.brep.tessellate"
@@ -523,10 +528,166 @@ impl Engine {
                                 .brep
                                 .validate(&g)
                                 .map_err(|e| e.into_splendor_error(name))?,
-                            "geometry.brep.topology.query" => self
-                                .brep
-                                .topology_query(&g)
-                                .map_err(|e| e.into_splendor_error(name))?,
+                            "geometry.brep.topology.query"
+                            | "geometry.brep.topology.resolve"
+                            | "geometry.brep.topology.lineage" => {
+                                let scope = TopologyScope {
+                                    scene_id: doc.scene_id.clone(),
+                                    entity_id: id.clone(),
+                                    scene_version: doc.version_id.clone(),
+                                };
+                                let topology_operation_id = doc.entities[&id]
+                                    .feature_history
+                                    .iter()
+                                    .rev()
+                                    .find(|node| {
+                                        node.output_resource_id.as_deref()
+                                            == Some(g.resource_id.as_str())
+                                    })
+                                    .map(|node| node.operation_id.clone())
+                                    .unwrap_or_else(|| {
+                                        format!("resource-operation:{}", g.resource_id)
+                                    });
+                                if env
+                                    .expected_scene_version
+                                    .as_ref()
+                                    .is_some_and(|v| v != &doc.version_id)
+                                {
+                                    return Err(SplendorError::version_conflict(
+                                        env.expected_scene_version.as_deref().unwrap(),
+                                        &doc.version_id,
+                                        env.effective_branch(),
+                                    ));
+                                }
+                                if p.get("expected_resource_id")
+                                    .and_then(Value::as_str)
+                                    .is_some_and(|r| r != g.resource_id)
+                                {
+                                    return Err(SplendorError::new(
+                                        splendor_core::ErrorCode::StaleTopologyReference,
+                                        "Current geometry resource differs from precondition",
+                                    ));
+                                }
+                                let selector: Option<TopologySelector> = p
+                                    .get("selector")
+                                    .map(|v| {
+                                        serde_json::from_value(v.clone()).map_err(|e| {
+                                            SplendorError::invalid_argument(e.to_string())
+                                        })
+                                    })
+                                    .transpose()?;
+                                if name == "geometry.brep.topology.query" {
+                                    if let Some(selector) = selector {
+                                        encode(self.brep.select_topology(&g, &scope, &selector)?)?
+                                    } else {
+                                        let mut raw = self
+                                            .brep
+                                            .topology_query(&g)
+                                            .map_err(|e| e.into_splendor_error(name))?;
+                                        raw["descriptors"] = encode(
+                                            self.brep.topology_descriptors(&g, &scope, 0.05)?,
+                                        )?;
+                                        raw["scope"] = encode(scope)?;
+                                        raw
+                                    }
+                                } else if name == "geometry.brep.topology.resolve" {
+                                    let reference: TopologyReference = arg(&p, "reference")?;
+                                    // Check historical entity binding, not merely existence of a blob.
+                                    if reference.scene_id != scope.scene_id
+                                        || reference.entity_id != scope.entity_id
+                                    {
+                                        return Err(SplendorError::new(
+                                            splendor_core::ErrorCode::InvalidTopologyReference,
+                                            "Reference scene/entity differs",
+                                        ));
+                                    }
+                                    let origin = if reference.resolved_scene_version
+                                        == format!("resource:{}", reference.resource_id)
+                                    {
+                                        self.store.load_geometry(&reference.resource_id)?.ok_or_else(||SplendorError::new(splendor_core::ErrorCode::InvalidTopologyReference,"Origin resource missing"))?
+                                    } else {
+                                        let historical = self.store.load_scene_version(
+                                            &reference.scene_id,
+                                            &reference.resolved_scene_version,
+                                        )?;
+                                        self.geometry(&historical, &reference.entity_id)?
+                                    };
+                                    let mut resolved = self.brep.resolve_topology(
+                                        &origin,
+                                        &g,
+                                        &scope,
+                                        &reference,
+                                        selector.as_ref(),
+                                    )?;
+                                    resolved.lineage.operation_id = topology_operation_id.clone();
+                                    encode(resolved)?
+                                } else {
+                                    let source_id: Option<String> = p
+                                        .get("source_resource_id")
+                                        .map(|v| {
+                                            serde_json::from_value(v.clone()).map_err(|e| {
+                                                SplendorError::invalid_argument(e.to_string())
+                                            })
+                                        })
+                                        .transpose()?;
+                                    let raw = self
+                                        .brep
+                                        .topology_query(&g)
+                                        .map_err(|e| e.into_splendor_error(name))?;
+                                    let parents = raw["parent_resources"].as_array().unwrap();
+                                    let ids: Vec<String> = if let Some(source) = source_id {
+                                        if source != g.resource_id
+                                            && !parents.iter().any(|p| p.as_str() == Some(&source))
+                                        {
+                                            return Err(SplendorError::new(splendor_core::ErrorCode::InvalidTopologyReference,"Lineage source is not this resource or a direct parent"));
+                                        }
+                                        vec![source]
+                                    } else {
+                                        parents
+                                            .iter()
+                                            .filter_map(|v| v.as_str().map(str::to_owned))
+                                            .collect()
+                                    };
+                                    let mut records = vec![];
+                                    for source in ids {
+                                        let origin=self.store.load_geometry(&source)?.ok_or_else(||SplendorError::new(splendor_core::ErrorCode::InvalidTopologyReference,"Lineage parent resource missing"))?;
+                                        // Parent resource references are resource-scoped records, not falsely issued historical scene bindings.
+                                        let parent_scope = TopologyScope {
+                                            scene_id: scope.scene_id.clone(),
+                                            entity_id: scope.entity_id.clone(),
+                                            scene_version: format!(
+                                                "resource:{}",
+                                                origin.resource_id
+                                            ),
+                                        };
+                                        for descriptor in self.brep.topology_descriptors(
+                                            &origin,
+                                            &parent_scope,
+                                            0.05,
+                                        )? {
+                                            records.push(self.brep.reference_lineage(
+                                                &origin,
+                                                &g,
+                                                &scope,
+                                                &descriptor.reference,
+                                            )?);
+                                        }
+                                    }
+                                    let operation_id = topology_operation_id;
+                                    for record in &mut records {
+                                        record.operation_id = operation_id.clone();
+                                    }
+                                    if p.get("operation_id")
+                                        .and_then(Value::as_str)
+                                        .is_some_and(|o| o != operation_id)
+                                    {
+                                        return Err(SplendorError::invalid_argument(
+                                            "Operation ID does not match destination resource",
+                                        ));
+                                    }
+                                    json!({"schema_version":1,"operation_id":operation_id,"destination_resource_id":g.resource_id,"records":records,"history":"No kernel split/merge map; immutable parent provenance only"})
+                                }
+                            }
                             "geometry.brep.face.inspect" => self
                                 .brep
                                 .face_inspect(&g, &arg::<String>(&p, "face_id")?)
@@ -925,11 +1086,34 @@ pub fn tool_schema(name: &str) -> Value {
         | "geometry.brep.validate"
         | "geometry.brep.mass_properties"
         | "geometry.brep.topology.query"
+        | "geometry.brep.topology.resolve"
+        | "geometry.brep.topology.lineage"
         | "geometry.brep.face.inspect"
         | "geometry.brep.edge.inspect"
         | "geometry.brep.tessellate"
         | "geometry.brep.export.step" => {
             put("entity_id", string(), true);
+            if name.starts_with("geometry.brep.topology.") {
+                put("expected_resource_id", string(), false);
+                if name != "geometry.brep.topology.lineage" {
+                    put(
+                        "selector",
+                        serde_json::to_value(schemars::schema_for!(TopologySelector)).unwrap(),
+                        false,
+                    );
+                }
+                if name == "geometry.brep.topology.resolve" {
+                    put(
+                        "reference",
+                        serde_json::to_value(schemars::schema_for!(TopologyReference)).unwrap(),
+                        true,
+                    );
+                }
+                if name == "geometry.brep.topology.lineage" {
+                    put("source_resource_id", string(), false);
+                    put("operation_id", string(), false);
+                }
+            }
             if name == "geometry.brep.face.inspect" {
                 put("face_id", string(), true);
             }

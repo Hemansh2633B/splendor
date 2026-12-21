@@ -821,6 +821,8 @@ pub struct GeometryInspection {
 /// Kernel-layer error type convertible into canonical `SplendorError`.
 #[derive(Debug, Error)]
 pub enum GeometryError {
+    #[error("Unresolved topology dependency: {0}")]
+    UnresolvedTopologyDependency(String),
     #[error("Invalid geometry parameter: {0}")]
     InvalidParameter(String),
     #[error("Unsupported operation '{operation}' on backend '{backend}': {reason}")]
@@ -842,6 +844,9 @@ pub enum GeometryError {
 impl GeometryError {
     pub fn into_splendor_error(self, backend: &str) -> SplendorError {
         match self {
+            Self::UnresolvedTopologyDependency(msg) => {
+                SplendorError::new(ErrorCode::UnresolvedTopologyDependency, msg)
+            }
             Self::InvalidParameter(msg) => SplendorError::invalid_argument(msg),
             Self::UnsupportedOperation {
                 backend,

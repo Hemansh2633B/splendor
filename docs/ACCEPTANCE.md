@@ -118,3 +118,14 @@ full annotation persistence via browser, robust exact B-Rep, repair policies,
 or the unimplemented catalog. Measurement buttons are smoke-clicked, not a proof
 of correct picked-point distances. These gaps must remain explicit rather than
 marking the platform VERIFIED.
+
+## Phase 2B topology acceptance
+
+See [TOPOLOGY_IDENTITY.md](TOPOLOGY_IDENTITY.md) for the audited baseline, scoped
+identity contract, selectors, unknown-lineage policy, regression fixtures and
+measured performance. Checkpoint e43f8cd passed all four jobs in GitHub run
+48508545527, including the unchanged car eight-format and browser acceptance.
+Local workspace tests: 37 passed; strict Clippy/check/fmt, optimized build and
+viewer 4 tests/typecheck/deterministic build passed. Native OCCT enclosure read:
+1 valid solid, 11 faces, 24 unique edges, 16 vertices, 47568 mm³ at documented
+tolerances. This does not qualify split/merge naming or unchecked Truck geometry.

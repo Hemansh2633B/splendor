@@ -252,3 +252,14 @@ Local viewer smoke rendered the real single enclosure with camera/wireframe/boun
 selection/isolation and no page errors. Local viewer tests (4), typecheck/build,
 and unchanged checked-in bundle passed. The Rust workspace suite has 29 passing
 tests. Benchmark records above were regenerated after the provenance fix (9/9).
+
+## Phase 2B — resource identity and semantic selection
+
+[TOPOLOGY_IDENTITY.md](TOPOLOGY_IDENTITY.md) and ADR-0006 supersede the earlier
+inspection-only naming contract. Versioned references, typed deterministic face/
+edge/vertex selectors, evidence-limited resolve/lineage tools and a topology_guard
+feature dependency are implemented experimentally. Old payloads remain schema 1
+and are not rewritten. Boolean lineage remains UNKNOWN; semantic matches are not
+identity evidence. Structural QA now explicitly reports incidence, relative
+orientation and bounded line/planar-face degeneracy checks; overall geometric
+certification is still INCONCLUSIVE. No exact mass/inertia or fillets were added.

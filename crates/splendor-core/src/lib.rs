@@ -571,6 +571,11 @@ impl RepresentationFamily {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ErrorCode {
+    InvalidTopologyReference,
+    StaleTopologyReference,
+    TopologyAmbiguous,
+    TopologyNoMatch,
+    UnresolvedTopologyDependency,
     InvalidArgument,
     UnsupportedCapability,
     SceneVersionConflict,

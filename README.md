@@ -6,6 +6,16 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
 
 > **Project status: experimental Rust implementation.** A headless mechanical-enclosure recipe, immutable scene storage, mesh booleans, QA, GLB review bundles, native MCP stdio, and a bundled local viewer now run. This is not completion of the full product specification. See [run instructions and exact limitations](docs/IMPLEMENTATION.md) and the [105-feature status matrix](docs/FEATURE_STATUS.md).
 
+## Built with Splendor: Supra Mk4 study
+
+![Real Splendor viewer — stylized Supra Mk4](docs/assets/supra-mk4/front-three-quarter.png)
+
+[Model, screenshots, all eight exports and reopenable project](docs/SUPRA_MK4.md).
+Built headlessly through public operations; all 38 advertised MCP tool names
+exercised successfully across the model and a separate B-Rep engineering scene.
+Stylized primitive/CSG study, not accurate Toyota CAD; limitations and refusals
+are recorded rather than hidden.
+
 ## Connect your coding agent
 
 Install once, then generate settings for **Claude Code, Codex, OpenCode or Hermes**:

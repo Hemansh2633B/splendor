@@ -133,3 +133,11 @@ Source references: [Claude Code MCP](https://code.claude.com/docs/en/mcp),
 [Codex MCP](https://developers.openai.com/codex/mcp),
 [OpenCode v1 config types](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/v1/config/mcp.ts),
 [Hermes MCP](https://github.com/NousResearch/hermes-agent/tree/main/tools/mcp).
+
+## Version-aware face/edge selection
+
+Once connected, ask the agent to use `geometry.brep.topology.query` with a typed
+selector and save the returned full reference, not an array index. After editing,
+call `geometry.brep.topology.resolve`; unknown correspondence requires an explicit
+new semantic selection, not silent identity substitution. See
+[selector examples and tool contracts](TOPOLOGY_IDENTITY.md#mcp-tools).

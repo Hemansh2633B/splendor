@@ -1,0 +1,45 @@
+{
+  "step": {
+    "parts": 81,
+    "triangles": 15636,
+    "reader": "OpenCascade WASM"
+  },
+  "iges": {
+    "outlines": 15636,
+    "reader": "fixed-record structural check only; wireframe"
+  },
+  "glb": {
+    "parts": 81,
+    "triangles": 15636,
+    "dimensions": [
+      4500,
+      2050.0000000000005,
+      1274.000000000001
+    ],
+    "reader": "Three.js"
+  },
+  "fbx": {
+    "parts": 81,
+    "triangles": 15636,
+    "dimensions": [
+      4500,
+      1274.0000000000005,
+      2050
+    ],
+    "reader": "Three.js"
+  },
+  "obj": {
+    "parts": 81,
+    "triangles": 15636,
+    "dimensions": [
+      4500,
+      2050,
+      1274
+    ],
+    "reader": "Three.js"
+  },
+  "stl": {
+    "triangles": 15636,
+    "reader": "Three.js STLLoader"
+  }
+}

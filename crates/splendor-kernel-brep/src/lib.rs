@@ -4,6 +4,8 @@
 //! [`AnalyticBrepKernel`] is the legacy CSG recipe/Manifold approximation and is
 //! retained only for compatibility. Its descriptors are not surviving CAD faces.
 
+pub mod topology;
+pub use topology::*;
 mod feature_graph;
 pub use feature_graph::*;
 mod truck_adapter;

@@ -11,6 +11,12 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum BrepFeature {
+    /// Assert that a topology dependency still binds to the exact input resource.
+    /// No geometric modification; no automatic semantic rebinding on rebuild.
+    TopologyGuard {
+        input: String,
+        reference: crate::TopologyReference,
+    },
     Primitive {
         spec: PrimitiveSpec,
     },
@@ -36,7 +42,7 @@ impl BrepFeature {
     fn parents(&self) -> Vec<&str> {
         match self {
             Self::Boolean { lhs, rhs, .. } => vec![lhs, rhs],
-            Self::Transform { input, .. } => vec![input],
+            Self::Transform { input, .. } | Self::TopologyGuard { input, .. } => vec![input],
             _ => vec![],
         }
     }
@@ -132,6 +138,16 @@ impl BrepFeaturePlan {
         for id in order {
             let f = &self.features[&id];
             let parents = f.parents();
+            if let BrepFeature::TopologyGuard { input, reference } = f {
+                kernel
+                    .validate_reference(&geometry[input], reference)
+                    .map_err(|e| {
+                        GeometryError::UnresolvedTopologyDependency(format!(
+                            "Feature {id}: {}",
+                            e.message
+                        ))
+                    })?;
+            }
             let signatures: Vec<_> = parents
                 .iter()
                 .map(|p| cache[*p].signature.clone())
@@ -153,6 +169,7 @@ impl BrepFeaturePlan {
                 h.clone()
             } else {
                 let h = match f {
+                    BrepFeature::TopologyGuard { input, .. } => Ok(geometry[input].clone()),
                     BrepFeature::Primitive { spec } => kernel.create_primitive(spec.clone()),
                     BrepFeature::Extrude {
                         points_mm,

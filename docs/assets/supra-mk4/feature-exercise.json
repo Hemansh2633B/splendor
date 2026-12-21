@@ -1,0 +1,1711 @@
+{
+  "capabilities": {
+    "experimental_representations": [
+      "brep",
+      "sdf"
+    ],
+    "export_formats": [
+      "glb",
+      "stl",
+      "obj",
+      "step",
+      "iges",
+      "fbx",
+      "usda",
+      "3mf"
+    ],
+    "kernels": [
+      {
+        "backend_name": "splendor-manifold-mesh",
+        "backend_version": "0.19.6",
+        "boolean_operations": [
+          "union",
+          "difference",
+          "intersection"
+        ],
+        "default_linear_tolerance_mm": 0.00001,
+        "exact_analytic_surfaces": false,
+        "feature_operations": [
+          "extrude",
+          "revolve",
+          "shell"
+        ],
+        "limitations": [
+          "Curved primitives (sphere, cylinder, cone, torus, capsule) are discretized into guaranteed-manifold triangle meshes.",
+          "Exact analytic NURBS/cylindrical surface definitions are not preserved natively on the Mesh backend; use the 'brep' backend when exact CAD surface semantics are required."
+        ],
+        "mesh_operations": [
+          "simplify",
+          "repair",
+          "recompute_normals",
+          "convex_hull"
+        ],
+        "persistent_topology_naming": false,
+        "primitives": [
+          "box",
+          "cube",
+          "sphere",
+          "cylinder",
+          "cone",
+          "torus",
+          "capsule",
+          "plane"
+        ],
+        "representation": "mesh",
+        "sdf_operations": []
+      },
+      {
+        "backend_name": "truck-brep",
+        "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+        "boolean_operations": [
+          "union",
+          "difference",
+          "intersection"
+        ],
+        "default_linear_tolerance_mm": 0.05,
+        "exact_analytic_surfaces": true,
+        "feature_operations": [
+          "convex_profile_extrude",
+          "positive_y_profile_full_revolve_x"
+        ],
+        "limitations": [
+          "EXPERIMENTAL true boundary topology; analytic planes and rational/revolution surfaces, floating-point not symbolic exactness",
+          "Transverse booleans only; tangent/coplanar behavior unqualified; upstream panic/refusal becomes error, never mesh fallback",
+          "Mass/area/bounds are tessellation ESTIMATES. Full geometric validity, pcurves, persistent naming across edits, exact inertia, fillet, sweep, native STEP import unsupported",
+          "Native STEP export experimental: planar enclosure independently validated in OCCT; no universal conformance certification"
+        ],
+        "mesh_operations": [],
+        "persistent_topology_naming": false,
+        "primitives": [
+          "box",
+          "cube",
+          "cone",
+          "cylinder",
+          "sphere",
+          "torus"
+        ],
+        "representation": "brep",
+        "sdf_operations": []
+      }
+    ],
+    "limits": {
+      "max_active_branches": 128,
+      "max_annotation_text_chars": 4000,
+      "max_artifact_bytes": 134217728,
+      "max_entities_per_scene": 10000,
+      "max_job_timeout_ms": 60000,
+      "max_parallel_jobs": 4,
+      "max_repair_attempts": 5,
+      "max_sdf_grid_resolution": 192,
+      "max_triangles_per_entity": 1000000,
+      "max_vertices_per_entity": 500000
+    },
+    "unexposed_experimental_kernels": [
+      {
+        "backend_name": "splendor-implicit-sdf",
+        "backend_version": "0.1.0",
+        "boolean_operations": [
+          "union",
+          "difference",
+          "intersection"
+        ],
+        "default_linear_tolerance_mm": 0.5,
+        "exact_analytic_surfaces": false,
+        "feature_operations": [],
+        "limitations": [
+          "Meshing an SDF uses marching-tetrahedra isosurface extraction at finite grid edge length, rounding sharp crease edges at the grid resolution scale.",
+          "Persistent CAD face/edge naming is not applicable to implicit fields."
+        ],
+        "mesh_operations": [],
+        "persistent_topology_naming": false,
+        "primitives": [
+          "box",
+          "cube",
+          "sphere",
+          "cylinder",
+          "cone",
+          "torus",
+          "capsule"
+        ],
+        "representation": "sdf",
+        "sdf_operations": [
+          "smooth_union",
+          "smooth_difference",
+          "offset",
+          "shell",
+          "evaluate_point"
+        ]
+      }
+    ]
+  },
+  "catalog_tools": [
+    "system.capabilities",
+    "export.create",
+    "export.verify",
+    "jobs.list",
+    "jobs.get",
+    "jobs.cancel",
+    "qa.submit",
+    "scene.create",
+    "scene.list",
+    "scene.inspect",
+    "scene.bounds",
+    "scene.snapshot",
+    "scene.diff",
+    "geometry.primitive.create",
+    "geometry.brep.feature.rebuild",
+    "geometry.brep.primitive.create",
+    "geometry.brep.extrude",
+    "geometry.brep.revolve",
+    "geometry.brep.boolean",
+    "geometry.brep.inspect",
+    "geometry.brep.validate",
+    "geometry.brep.mass_properties",
+    "geometry.brep.topology.query",
+    "geometry.brep.topology.resolve",
+    "geometry.brep.topology.lineage",
+    "geometry.brep.face.inspect",
+    "geometry.brep.edge.inspect",
+    "geometry.brep.tessellate",
+    "geometry.brep.export.step",
+    "geometry.transform",
+    "geometry.boolean",
+    "geometry.inspect",
+    "material.assign",
+    "qa.run",
+    "viewer.bundle.create",
+    "viewer.bundle.list",
+    "viewer.annotation.create",
+    "viewer.annotation.list"
+  ],
+  "exercise_calls": [
+    {
+      "elapsed_ms": 3.306777,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "system.capabilities"
+    },
+    {
+      "elapsed_ms": 0.2757,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "scene.list"
+    },
+    {
+      "elapsed_ms": 45.885746999999995,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00260",
+      "tool": "scene.inspect"
+    },
+    {
+      "elapsed_ms": 0.960838,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00001",
+      "tool": "scene.create"
+    },
+    {
+      "elapsed_ms": 10.495362,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 2.712218,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "geometry.brep.topology.query"
+    },
+    {
+      "elapsed_ms": 2.398759,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "geometry.brep.face.inspect"
+    },
+    {
+      "elapsed_ms": 6.858929,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "geometry.brep.topology.query"
+    },
+    {
+      "elapsed_ms": 2.140511,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "geometry.brep.edge.inspect"
+    },
+    {
+      "elapsed_ms": 5.5189189999999995,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "geometry.brep.topology.resolve"
+    },
+    {
+      "elapsed_ms": 0.546431,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00002",
+      "tool": "scene.snapshot"
+    },
+    {
+      "elapsed_ms": 6.229948,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00003",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 1.007752,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00004",
+      "tool": "geometry.transform"
+    },
+    {
+      "elapsed_ms": 51.094391,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.boolean"
+    },
+    {
+      "elapsed_ms": 18.449284,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.topology.resolve"
+    },
+    {
+      "elapsed_ms": 76.68339300000001,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.topology.lineage"
+    },
+    {
+      "elapsed_ms": 4.096186,
+      "error": {
+        "code": "TOPOLOGY_INVALID",
+        "message": "Unknown/deleted/invalidated face reference in this solid",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.face.inspect"
+    },
+    {
+      "elapsed_ms": 2.363823,
+      "error": {
+        "code": "STALE_TOPOLOGY_REFERENCE",
+        "message": "Current geometry resource differs from precondition",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.topology.query"
+    },
+    {
+      "elapsed_ms": 5.164936999999999,
+      "error": {
+        "code": "TOPOLOGY_AMBIGUOUS",
+        "details": {
+          "candidate_count": 11,
+          "candidates": [
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_1793658c927a41ef",
+                "edge_23e6e663bc764260",
+                "edge_3869778994e24fd0",
+                "edge_6d2a9b0bd05d4cf9",
+                "face_1dd5170f65774a0a",
+                "face_2ef3f81928224580",
+                "face_95f710c6a9bc4177",
+                "face_caedc726c64c45ef",
+                "vertex_76f52013baf8495c",
+                "vertex_7d31224e7f314d7a",
+                "vertex_a02fb56ebda540f7",
+                "vertex_ca81b0adcfc04857"
+              ],
+              "area_mm2": 1728.0,
+              "bounds_mm": {
+                "max": [
+                  -47.0,
+                  32.0,
+                  15.0
+                ],
+                "min": [
+                  -47.0,
+                  -32.0,
+                  -12.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar sampled trim polygon ESTIMATE at 0.01 mm; bounds not certified extrema",
+              "normal": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "plane_offset_mm": -47.0,
+              "position_mm": [
+                -47.0,
+                0.0,
+                1.5
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_1bbc099fba114d53",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_3869778994e24fd0",
+                "edge_3d12046710e8449d",
+                "edge_5735b0519af94b78",
+                "edge_7d00ecb67c064da1",
+                "face_1bbc099fba114d53",
+                "face_2ef3f81928224580",
+                "face_7d98945a934b4f3c",
+                "face_95f710c6a9bc4177",
+                "vertex_7d31224e7f314d7a",
+                "vertex_a02fb56ebda540f7",
+                "vertex_e32eaaa97125406d",
+                "vertex_f40a8575c8b2496e"
+              ],
+              "area_mm2": 2538.0,
+              "bounds_mm": {
+                "max": [
+                  47.0,
+                  32.0,
+                  15.0
+                ],
+                "min": [
+                  -47.0,
+                  32.0,
+                  -12.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar sampled trim polygon ESTIMATE at 0.01 mm; bounds not certified extrema",
+              "normal": [
+                0.0,
+                -1.0,
+                0.0
+              ],
+              "plane_offset_mm": -32.0,
+              "position_mm": [
+                0.0,
+                32.0,
+                1.5
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_1dd5170f65774a0a",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_3d12046710e8449d",
+                "edge_521d37c3a0b04f63",
+                "edge_6d2a9b0bd05d4cf9",
+                "edge_81382f5f55054e33",
+                "face_1bbc099fba114d53",
+                "face_1dd5170f65774a0a",
+                "face_7d98945a934b4f3c",
+                "face_caedc726c64c45ef",
+                "vertex_2bfcdb29b6a0496b",
+                "vertex_a02fb56ebda540f7",
+                "vertex_ca81b0adcfc04857",
+                "vertex_f40a8575c8b2496e"
+              ],
+              "area_mm2": 6016.0,
+              "bounds_mm": {
+                "max": [
+                  47.0,
+                  32.0,
+                  -12.0
+                ],
+                "min": [
+                  -47.0,
+                  -32.0,
+                  -12.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar oriented polygon integral, floating-point",
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "plane_offset_mm": -12.0,
+              "position_mm": [
+                0.0,
+                0.0,
+                -12.0
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_2ef3f81928224580",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_10b33fd01c3a42e0",
+                "edge_8cd4a68d78104a64",
+                "edge_a1176d92f0a74b76",
+                "edge_e186541d2f5446c0",
+                "face_615fb524a63a41c6",
+                "face_95f710c6a9bc4177",
+                "face_a136cebc9b2f4dbf",
+                "face_b6fc57c9635d42e9",
+                "vertex_49948d80e4664ccd",
+                "vertex_96d7f3b8a34c429b",
+                "vertex_f1815ed1f630442e",
+                "vertex_f990c5d792dd46a1"
+              ],
+              "area_mm2": 2100.0,
+              "bounds_mm": {
+                "max": [
+                  -50.0,
+                  35.0,
+                  15.0
+                ],
+                "min": [
+                  -50.0,
+                  -35.0,
+                  -15.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar oriented polygon integral, floating-point",
+              "normal": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "plane_offset_mm": 50.0,
+              "position_mm": [
+                -50.0,
+                0.0,
+                0.0
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_386920633a6747c4",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_10b33fd01c3a42e0",
+                "edge_67e6e24860a24a3c",
+                "edge_9ea55433ea064ed4",
+                "edge_b8adbfd1e6ae463f",
+                "face_386920633a6747c4",
+                "face_8b4e21ac286a40d4",
+                "face_95f710c6a9bc4177",
+                "face_a136cebc9b2f4dbf",
+                "vertex_49948d80e4664ccd",
+                "vertex_7d551dd2259a494f",
+                "vertex_96d7f3b8a34c429b",
+                "vertex_ea82494c933a4b8c"
+              ],
+              "area_mm2": 3000.0,
+              "bounds_mm": {
+                "max": [
+                  50.0,
+                  -35.0,
+                  15.0
+                ],
+                "min": [
+                  -50.0,
+                  -35.0,
+                  -15.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar oriented polygon integral, floating-point",
+              "normal": [
+                0.0,
+                -1.0,
+                0.0
+              ],
+              "plane_offset_mm": 35.0,
+              "position_mm": [
+                0.0,
+                -35.0,
+                0.0
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_615fb524a63a41c6",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_11c9df28f4774ba1",
+                "edge_5735b0519af94b78",
+                "edge_6f31be825a804c7e",
+                "edge_81382f5f55054e33",
+                "face_1dd5170f65774a0a",
+                "face_2ef3f81928224580",
+                "face_95f710c6a9bc4177",
+                "face_caedc726c64c45ef",
+                "vertex_088eb88742ed4aca",
+                "vertex_2bfcdb29b6a0496b",
+                "vertex_e32eaaa97125406d",
+                "vertex_f40a8575c8b2496e"
+              ],
+              "area_mm2": 1728.0,
+              "bounds_mm": {
+                "max": [
+                  47.0,
+                  32.0,
+                  15.0
+                ],
+                "min": [
+                  47.0,
+                  -32.0,
+                  -12.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar sampled trim polygon ESTIMATE at 0.01 mm; bounds not certified extrema",
+              "normal": [
+                -1.0,
+                -0.0,
+                -0.0
+              ],
+              "plane_offset_mm": -47.0,
+              "position_mm": [
+                47.0,
+                0.0,
+                1.5
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_7d98945a934b4f3c",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_3ad77fca45404d2b",
+                "edge_67e6e24860a24a3c",
+                "edge_9a9905c97a4e4606",
+                "edge_aba5afad19174575",
+                "face_615fb524a63a41c6",
+                "face_95f710c6a9bc4177",
+                "face_a136cebc9b2f4dbf",
+                "face_b6fc57c9635d42e9",
+                "vertex_6c969193a48e4d9c",
+                "vertex_7d551dd2259a494f",
+                "vertex_ea82494c933a4b8c",
+                "vertex_ed2bde35af1e47ac"
+              ],
+              "area_mm2": 2100.0,
+              "bounds_mm": {
+                "max": [
+                  50.0,
+                  35.0,
+                  15.0
+                ],
+                "min": [
+                  50.0,
+                  -35.0,
+                  -15.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar oriented polygon integral, floating-point",
+              "normal": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "plane_offset_mm": 50.0,
+              "position_mm": [
+                50.0,
+                0.0,
+                0.0
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_8b4e21ac286a40d4",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_11c9df28f4774ba1",
+                "edge_23e6e663bc764260",
+                "edge_7d00ecb67c064da1",
+                "edge_8cd4a68d78104a64",
+                "edge_9a9905c97a4e4606",
+                "edge_9ea55433ea064ed4",
+                "edge_a454a21c2e9b4fe7",
+                "edge_b510f5517bb84699",
+                "face_1bbc099fba114d53",
+                "face_1dd5170f65774a0a",
+                "face_386920633a6747c4",
+                "face_615fb524a63a41c6",
+                "face_7d98945a934b4f3c",
+                "face_8b4e21ac286a40d4",
+                "face_b6fc57c9635d42e9",
+                "face_caedc726c64c45ef",
+                "vertex_088eb88742ed4aca",
+                "vertex_76f52013baf8495c",
+                "vertex_7d31224e7f314d7a",
+                "vertex_7d551dd2259a494f",
+                "vertex_96d7f3b8a34c429b",
+                "vertex_e32eaaa97125406d",
+                "vertex_ed2bde35af1e47ac",
+                "vertex_f990c5d792dd46a1"
+              ],
+              "area_mm2": 983.9999999999991,
+              "bounds_mm": {
+                "max": [
+                  50.0,
+                  35.0,
+                  15.0
+                ],
+                "min": [
+                  -50.0,
+                  -35.0,
+                  15.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar sampled trim polygon ESTIMATE at 0.01 mm; bounds not certified extrema",
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "plane_offset_mm": 15.0,
+              "position_mm": [
+                3.23499131728176e-15,
+                -8.318549101581668e-15,
+                15.00000000000002
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_95f710c6a9bc4177",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_89a7515b918c4ce6",
+                "edge_a1176d92f0a74b76",
+                "edge_aba5afad19174575",
+                "edge_b8adbfd1e6ae463f",
+                "face_386920633a6747c4",
+                "face_615fb524a63a41c6",
+                "face_8b4e21ac286a40d4",
+                "face_b6fc57c9635d42e9",
+                "vertex_49948d80e4664ccd",
+                "vertex_6c969193a48e4d9c",
+                "vertex_ea82494c933a4b8c",
+                "vertex_f1815ed1f630442e"
+              ],
+              "area_mm2": 7000.0,
+              "bounds_mm": {
+                "max": [
+                  50.0,
+                  35.0,
+                  -15.0
+                ],
+                "min": [
+                  -50.0,
+                  -35.0,
+                  -15.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar oriented polygon integral, floating-point",
+              "normal": [
+                -0.0,
+                -0.0,
+                -1.0
+              ],
+              "plane_offset_mm": 15.0,
+              "position_mm": [
+                0.0,
+                0.0,
+                -15.0
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_a136cebc9b2f4dbf",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_3ad77fca45404d2b",
+                "edge_89a7515b918c4ce6",
+                "edge_b510f5517bb84699",
+                "edge_e186541d2f5446c0",
+                "face_386920633a6747c4",
+                "face_8b4e21ac286a40d4",
+                "face_95f710c6a9bc4177",
+                "face_a136cebc9b2f4dbf",
+                "vertex_6c969193a48e4d9c",
+                "vertex_ed2bde35af1e47ac",
+                "vertex_f1815ed1f630442e",
+                "vertex_f990c5d792dd46a1"
+              ],
+              "area_mm2": 3000.0,
+              "bounds_mm": {
+                "max": [
+                  50.0,
+                  35.0,
+                  15.0
+                ],
+                "min": [
+                  -50.0,
+                  35.0,
+                  -15.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar oriented polygon integral, floating-point",
+              "normal": [
+                -0.0,
+                1.0,
+                -0.0
+              ],
+              "plane_offset_mm": 35.0,
+              "position_mm": [
+                0.0,
+                35.0,
+                0.0
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_b6fc57c9635d42e9",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            },
+            {
+              "adjacent_face_surface_types": [
+                "plane"
+              ],
+              "adjacent_ids": [
+                "edge_1793658c927a41ef",
+                "edge_521d37c3a0b04f63",
+                "edge_6f31be825a804c7e",
+                "edge_a454a21c2e9b4fe7",
+                "face_1bbc099fba114d53",
+                "face_2ef3f81928224580",
+                "face_7d98945a934b4f3c",
+                "face_95f710c6a9bc4177",
+                "vertex_088eb88742ed4aca",
+                "vertex_2bfcdb29b6a0496b",
+                "vertex_76f52013baf8495c",
+                "vertex_ca81b0adcfc04857"
+              ],
+              "area_mm2": 2538.0,
+              "bounds_mm": {
+                "max": [
+                  47.0,
+                  -32.0,
+                  15.0
+                ],
+                "min": [
+                  -47.0,
+                  -32.0,
+                  -12.0
+                ]
+              },
+              "coordinate_frame": "resource_local",
+              "direction": null,
+              "geometry_type": "plane",
+              "length_mm": null,
+              "matched_predicates": [
+                "kind"
+              ],
+              "measurement_method": "planar sampled trim polygon ESTIMATE at 0.01 mm; bounds not certified extrema",
+              "normal": [
+                -0.0,
+                1.0,
+                -0.0
+              ],
+              "plane_offset_mm": -32.0,
+              "position_mm": [
+                0.0,
+                -32.0,
+                1.5
+              ],
+              "reference": {
+                "backend": "truck-brep",
+                "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+                "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+                "entity_id": "mount",
+                "kind": "face",
+                "originating_feature_id": null,
+                "resolved_scene_version": "scene_v00005",
+                "resource_id": "brep_f3574358873144b9",
+                "scene_id": "supra_engineering",
+                "schema_version": 1,
+                "topology_id": "face_caedc726c64c45ef",
+                "topology_schema_version": 1
+              },
+              "units": "mm; area:mm2; angle:rad"
+            }
+          ]
+        },
+        "message": "Unique topology selector requires exactly one candidate",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.topology.query"
+    },
+    {
+      "elapsed_ms": 2.412144,
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "message": "Convexity/concavity predicate is not qualified",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.topology.query"
+    },
+    {
+      "elapsed_ms": 0.426981,
+      "error": {
+        "code": "SCENE_VERSION_CONFLICT",
+        "details": {
+          "actual": "scene_v00005",
+          "branch_id": "main",
+          "expected": "scene_v00002"
+        },
+        "message": "Scene version conflict on branch 'main': expected 'scene_v00002', actual head is 'scene_v00005'.",
+        "retryable": true
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 4.401695,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.validate"
+    },
+    {
+      "elapsed_ms": 19.108941,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.mass_properties"
+    },
+    {
+      "elapsed_ms": 20.594762999999997,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.inspect"
+    },
+    {
+      "elapsed_ms": 15.280921,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.tessellate"
+    },
+    {
+      "elapsed_ms": 11.684303,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "geometry.brep.export.step"
+    },
+    {
+      "elapsed_ms": 0.177671,
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "message": "Native B-Rep STEP requires independent CAD validation; faceted mesh verifier is not applicable",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "export.verify"
+    },
+    {
+      "elapsed_ms": 0.624632,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00005",
+      "tool": "scene.diff"
+    },
+    {
+      "elapsed_ms": 8.468605,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00006",
+      "tool": "geometry.brep.extrude"
+    },
+    {
+      "elapsed_ms": 60.884808,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00007",
+      "tool": "geometry.brep.revolve"
+    },
+    {
+      "elapsed_ms": 110.31063200000001,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00008",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 69.745986,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00008",
+      "tool": "geometry.brep.validate"
+    },
+    {
+      "elapsed_ms": 24.183849,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00009",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 4.4047849999999995,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00009",
+      "tool": "geometry.brep.validate"
+    },
+    {
+      "elapsed_ms": 106.131952,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00010",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 6.407368,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00010",
+      "tool": "geometry.brep.validate"
+    },
+    {
+      "elapsed_ms": 150.23371699999998,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00011",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 8.088432,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00011",
+      "tool": "geometry.brep.validate"
+    },
+    {
+      "elapsed_ms": 6.695637,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00012",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 2.534752,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00012",
+      "tool": "geometry.brep.validate"
+    },
+    {
+      "elapsed_ms": 6.431911,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00013",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 6.558407,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00014",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 1.828133,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00015",
+      "tool": "geometry.transform"
+    },
+    {
+      "elapsed_ms": 31.749041,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00016",
+      "tool": "geometry.brep.boolean"
+    },
+    {
+      "elapsed_ms": 7.037632,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00017",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 7.130423,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00018",
+      "tool": "geometry.brep.primitive.create"
+    },
+    {
+      "elapsed_ms": 2.061069,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00019",
+      "tool": "geometry.transform"
+    },
+    {
+      "elapsed_ms": 25.734686,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00020",
+      "tool": "geometry.brep.boolean"
+    },
+    {
+      "elapsed_ms": 16.007219,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00021",
+      "tool": "geometry.brep.feature.rebuild"
+    },
+    {
+      "elapsed_ms": 13.516726,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00022",
+      "tool": "geometry.brep.feature.rebuild"
+    },
+    {
+      "elapsed_ms": 17.530628999999998,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00023",
+      "tool": "geometry.brep.feature.rebuild"
+    },
+    {
+      "elapsed_ms": 3.101928,
+      "error": {
+        "code": "UNRESOLVED_TOPOLOGY_DEPENDENCY",
+        "message": "Feature guard: Reference origin resource/hash/backend mismatch",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.feature.rebuild"
+    },
+    {
+      "elapsed_ms": 1.199492,
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "message": "Tool 'geometry.brep.fillet' is not implemented",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.fillet"
+    },
+    {
+      "elapsed_ms": 1.015957,
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "message": "Tool 'geometry.brep.sweep' is not implemented",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.sweep"
+    },
+    {
+      "elapsed_ms": 0.9990789999999999,
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "message": "Use geometry.brep.export.step for native B-Rep; implicit faceted STEP/IGES from B-Rep is refused",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "export.create"
+    },
+    {
+      "elapsed_ms": 43.389522,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00024",
+      "tool": "geometry.primitive.create"
+    },
+    {
+      "elapsed_ms": 3.6546320000000003,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00025",
+      "tool": "geometry.primitive.create"
+    },
+    {
+      "elapsed_ms": 3.6837570000000004,
+      "error": {
+        "code": "UNSUPPORTED_CAPABILITY",
+        "message": "Boolean tool and both operand representations must match; no implicit conversion",
+        "retryable": false
+      },
+      "expected_error": true,
+      "result_scene_version": null,
+      "tool": "geometry.brep.boolean"
+    },
+    {
+      "elapsed_ms": 331.956618,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00260",
+      "tool": "qa.submit"
+    },
+    {
+      "elapsed_ms": 0.558475,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "jobs.list"
+    },
+    {
+      "elapsed_ms": 0.24751599999999999,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "jobs.get"
+    },
+    {
+      "elapsed_ms": 0.353617,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "jobs.cancel"
+    },
+    {
+      "elapsed_ms": 1.7129370000000002,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "viewer.annotation.create"
+    },
+    {
+      "elapsed_ms": 0.25681499999999996,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "viewer.annotation.list"
+    },
+    {
+      "elapsed_ms": 4.015085,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": null,
+      "tool": "viewer.bundle.list"
+    },
+    {
+      "elapsed_ms": 8.628964,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00260",
+      "tool": "scene.bounds"
+    },
+    {
+      "elapsed_ms": 5894.42075,
+      "error": null,
+      "expected_error": false,
+      "result_scene_version": "scene_v00260",
+      "tool": "viewer.bundle.create"
+    }
+  ],
+  "feature_rebuild": {
+    "cached": {
+      "rebuilt_features": [],
+      "resource_id": "brep_ecc76cb6c2534887",
+      "reused_features": [
+        "base",
+        "moved",
+        "unrelated"
+      ],
+      "validation": "STRUCTURAL_PASS_GEOMETRIC_PARTIAL"
+    },
+    "changed": {
+      "rebuilt_features": [
+        "base",
+        "moved"
+      ],
+      "resource_id": "brep_5553d22e5a60413e",
+      "reused_features": [
+        "unrelated"
+      ],
+      "validation": "STRUCTURAL_PASS_GEOMETRIC_PARTIAL"
+    },
+    "first": {
+      "rebuilt_features": [
+        "base",
+        "moved",
+        "unrelated"
+      ],
+      "resource_id": "brep_ecc76cb6c2534887",
+      "reused_features": [],
+      "validation": "STRUCTURAL_PASS_GEOMETRIC_PARTIAL"
+    }
+  },
+  "limitations": [
+    "Tool invocation coverage, not proof all options or all product features work.",
+    "Job cancellation may race completion; this does not prove preemption.",
+    "Fillet, sweep, general persistent naming, exact mass/inertia and exposed SDF modeling remain unsupported/unqualified."
+  ],
+  "lineage_record_count": 27,
+  "mount_mass_estimate": {
+    "area_mm2": 32731.999999999993,
+    "bounds_mm": {
+      "max": [
+        50.0,
+        35.0,
+        15.0
+      ],
+      "min": [
+        -50.0,
+        -35.0,
+        -15.0
+      ]
+    },
+    "centroid_mm": [
+      -6.526254166775125e-15,
+      0.0,
+      -5.122098890010085
+    ],
+    "conversion": {
+      "backend": "truck-brep",
+      "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+      "limitations": [
+        "Requested numerical deflection, not a certified global Hausdorff bound; angular/UV guarantees unavailable"
+      ],
+      "lossy": true,
+      "method": "Truck trimmed-face triangulation",
+      "source_representation": "brep",
+      "target_representation": "mesh",
+      "tolerance_mm": 0.05
+    },
+    "inertia": "UNSUPPORTED_CAPABILITY",
+    "method": "tessellated boundary integral ESTIMATE, not exact B-Rep integration",
+    "tolerance_mm": 0.05,
+    "volume_mm3": 47568.00000000006
+  },
+  "mount_native_step": {
+    "conversion_limitations": [
+      "EXPERIMENTAL native Truck STEP; structural reference audit passed; planar enclosure independently checked in OCCT, not universal solid certification",
+      "Single entity in world coordinates; no materials, assembly or feature history"
+    ],
+    "coordinate_up_axis": "+Z",
+    "created_at": "2026-12-10T09:13:26.789501121Z",
+    "export_id": "export_82b9785fd5284693",
+    "exporter_version": "modeling-0.6.0@487292c3+splendor.1",
+    "format": "step",
+    "length_unit": "mm",
+    "media_type": "model/step",
+    "preserved_features": [
+      "boundary_topology",
+      "parametric_surfaces",
+      "source_entity:mount",
+      "source_resource:brep_f3574358873144b9"
+    ],
+    "relative_path": "exports/export_82b9785fd5284693/model.step",
+    "scene_id": "supra_engineering",
+    "scene_version": "scene_v00005",
+    "sha256": "902f15745867bae2a119a7e976e6dd51ea5e1f75c1828e71481d08fbe5bd3642",
+    "size_bytes": 15178,
+    "verified": false
+  },
+  "mount_validation": {
+    "checked_planar_linear_faces": 6,
+    "component_explanation": "Connected closed boundary shells checked; multiple shells may be cavities, not disconnected solids",
+    "connected_solid_components": "NOT_RUN",
+    "curve_surface_consistency": "INCONCLUSIVE",
+    "degenerate_geometry": "NOT_RUN",
+    "degenerate_line_count": 0,
+    "degenerate_planar_linear_faces": 0,
+    "face_edge_incidence": "PASS",
+    "limitations": [
+      "Closure is not full geometric validity; intersection-curve IncludeCurve is unimplemented and released revolution IncludeCurve can recurse; both skipped; no self-intersection certification"
+    ],
+    "line_edge_degeneracy": "PASS",
+    "outward_orientation": "NOT_RUN",
+    "overall": "INCONCLUSIVE",
+    "planar_linear_trim_face_degeneracy": "PASS",
+    "relative_face_orientation": "PASS",
+    "self_intersection": "NOT_RUN",
+    "shell_closure": "PASS",
+    "shell_count": 1,
+    "structural_closed_manifold": "PASS",
+    "trim_parameter_consistency": "NOT_RUN",
+    "unchecked_curved_edge_count": 4,
+    "vertex_edge_connectivity": "PASS",
+    "wire_loop_closure": "PASS"
+  },
+  "resolve_after_boolean": {
+    "current": null,
+    "lineage": {
+      "backend": "truck-brep",
+      "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+      "confidence": "unknown",
+      "destination_resource_id": "brep_f3574358873144b9",
+      "evidence": [
+        "destination operation: boolean",
+        "direct parent: true"
+      ],
+      "explanation": "Pinned Truck does not expose sufficient durable source-to-result history. No deleted, split or merged relation is inferred; semantic candidates are not identity.",
+      "method": "unknown",
+      "operation_id": "op_11ce15d05df2406e",
+      "relation": "unknown",
+      "results": [],
+      "schema_version": 1,
+      "source": {
+        "backend": "truck-brep",
+        "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+        "content_hash": "57f03ef393a0e11f2338547899769c201d5f68e0e59b8c6adb7454b9bd5ba39e",
+        "entity_id": "mount",
+        "kind": "face",
+        "originating_feature_id": null,
+        "resolved_scene_version": "scene_v00002",
+        "resource_id": "brep_7586a4e833bf49f0",
+        "scene_id": "supra_engineering",
+        "schema_version": 1,
+        "topology_id": "face_3ef7197976294604",
+        "topology_schema_version": 1
+      }
+    },
+    "original": {
+      "backend": "truck-brep",
+      "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+      "content_hash": "57f03ef393a0e11f2338547899769c201d5f68e0e59b8c6adb7454b9bd5ba39e",
+      "entity_id": "mount",
+      "kind": "face",
+      "originating_feature_id": null,
+      "resolved_scene_version": "scene_v00002",
+      "resource_id": "brep_7586a4e833bf49f0",
+      "scene_id": "supra_engineering",
+      "schema_version": 1,
+      "topology_id": "face_3ef7197976294604",
+      "topology_schema_version": 1
+    },
+    "outcome": "unknown",
+    "schema_version": 1,
+    "semantic_candidates": {
+      "candidates": [
+        {
+          "adjacent_face_surface_types": [
+            "plane"
+          ],
+          "adjacent_ids": [
+            "edge_11c9df28f4774ba1",
+            "edge_23e6e663bc764260",
+            "edge_7d00ecb67c064da1",
+            "edge_8cd4a68d78104a64",
+            "edge_9a9905c97a4e4606",
+            "edge_9ea55433ea064ed4",
+            "edge_a454a21c2e9b4fe7",
+            "edge_b510f5517bb84699",
+            "face_1bbc099fba114d53",
+            "face_1dd5170f65774a0a",
+            "face_386920633a6747c4",
+            "face_615fb524a63a41c6",
+            "face_7d98945a934b4f3c",
+            "face_8b4e21ac286a40d4",
+            "face_b6fc57c9635d42e9",
+            "face_caedc726c64c45ef",
+            "vertex_088eb88742ed4aca",
+            "vertex_76f52013baf8495c",
+            "vertex_7d31224e7f314d7a",
+            "vertex_7d551dd2259a494f",
+            "vertex_96d7f3b8a34c429b",
+            "vertex_e32eaaa97125406d",
+            "vertex_ed2bde35af1e47ac",
+            "vertex_f990c5d792dd46a1"
+          ],
+          "area_mm2": 983.9999999999991,
+          "bounds_mm": {
+            "max": [
+              50.0,
+              35.0,
+              15.0
+            ],
+            "min": [
+              -50.0,
+              -35.0,
+              15.0
+            ]
+          },
+          "coordinate_frame": "resource_local",
+          "direction": null,
+          "geometry_type": "plane",
+          "length_mm": null,
+          "matched_predicates": [
+            "kind",
+            "geometry_type",
+            "plane_offset_mm",
+            "normal"
+          ],
+          "measurement_method": "planar sampled trim polygon ESTIMATE at 0.01 mm; bounds not certified extrema",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "plane_offset_mm": 15.0,
+          "position_mm": [
+            3.23499131728176e-15,
+            -8.318549101581668e-15,
+            15.00000000000002
+          ],
+          "reference": {
+            "backend": "truck-brep",
+            "backend_version": "modeling-0.6.0@487292c3+splendor.1",
+            "content_hash": "46b5ac2b7f58d4954fa31f7ee36540139e37ed86b2964567e155ba890aae3ac1",
+            "entity_id": "mount",
+            "kind": "face",
+            "originating_feature_id": null,
+            "resolved_scene_version": "scene_v00005",
+            "resource_id": "brep_f3574358873144b9",
+            "scene_id": "supra_engineering",
+            "schema_version": 1,
+            "topology_id": "face_95f710c6a9bc4177",
+            "topology_schema_version": 1
+          },
+          "units": "mm; area:mm2; angle:rad"
+        }
+      ],
+      "schema_version": 1,
+      "scope": {
+        "entity_id": "mount",
+        "scene_id": "supra_engineering",
+        "scene_version": "scene_v00005"
+      }
+    }
+  },
+  "unexercised_tools": []
+}
