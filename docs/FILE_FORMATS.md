@@ -84,8 +84,9 @@ Annotations are stored in SQLite, not automatically written as `annotations.json
 the bundle. Retrieve them through `viewer.annotation.list`; their interchange shape
 is [`review-annotation.schema.json`](../schemas/review-annotation.schema.json).
 Copying only `model.glb` loses scene history, reports, and feedback. Copying only the
-database loses external geometry blobs. Stop all writers and preserve the whole
-data directory for an experimental project backup.
+database loses external geometry blobs. `splendor-cli storage backup DIR` writes a
+verified copy of the whole data directory, even while it is in use; see the
+[user guide](USER_GUIDE.md#7-configuration-and-saved-work).
 
 ## Verification limits
 

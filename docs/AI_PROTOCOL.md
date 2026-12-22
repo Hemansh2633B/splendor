@@ -35,6 +35,40 @@ The actual tool schema also contains operation-specific parameters. request_id i
 
 If expected_scene_version is stale, reject the mutation with SCENE_VERSION_CONFLICT and include the current branch head. Do not silently apply edits to newer state.
 
+### Implemented envelope (version 1.0)
+
+CLI, MCP and HTTP accept either the published request envelope
+([`tool-request.schema.json`](../schemas/tool-request.schema.json)) or flat calls that put
+the envelope fields next to the tool arguments. A call is an envelope when `operation` is an
+object; `geometry.boolean` also has a flat string argument named `operation`.
+
+| Field | Constraint |
+|---|---|
+| `protocol_version` | `"1.0"` |
+| `request_id` | 8–128 characters of `[A-Za-z0-9_-]`; generated if absent |
+| `scene_id`, `branch_id`, `expected_scene_version` | 1–128 characters; `branch_id` defaults to `main` |
+| `agent_id` | 1–256 characters; recorded in the operation log |
+| `dry_run` | boolean |
+| `timeout_ms` | integer, 100–3,600,000 |
+| `operation_id` | 8–128 characters; `operation.operation_id` is required in envelope form |
+| `seed` | non-negative integer (the published schema caps it at 4,294,967,295) |
+| `parameters` | envelope form only: top level or inside `operation`, not both |
+
+Fields are never coerced or silently ignored: wrong types, unknown fields and unknown tool
+arguments return `INVALID_ARGUMENT` with every problem in `details.field_errors`. JSON
+`null` counts as absent.
+
+A write commits together with its idempotency record. Repeating a `request_id` returns the
+original response, even from another process or after a newer scene version. The same
+`request_id` with different content returns `IDEMPOTENCY_KEY_REUSED`; `dry_run` and a
+generated `operation_id` are not part of that comparison. Without a `request_id` a retry
+cannot be recognised. Reads record nothing. `dry_run` works for every write tool: it
+computes and validates the result, returns `data.dry_run: true` and persists nothing.
+
+Responses use `status` (`ok` or `error`), `resulting_scene_version` and
+`error{code, message, retryable, details, recovery_hint}`, not the `ok`/`result` shape
+illustrated in section 3.
+
 ## 3. Response envelope
 
 Successful synchronous mutation:
@@ -205,6 +239,19 @@ Initial stable codes include:
 | SANDBOX_VIOLATION | Script attempted a prohibited action | Reject and audit |
 | IDEMPOTENCY_KEY_REUSED | Same request ID used with different content | Generate a new ID |
 | INTERNAL_ERROR | Unexpected failure | Return correlation ID; retry only when safe |
+| SCENE_NOT_FOUND | No scene with this ID | List or create scenes |
+| BRANCH_NOT_FOUND | Scene has no such branch | Use an existing branch (`main` by default) |
+| JOB_CANCELLED | Job was cancelled | Submit again if still wanted |
+| INVALID_GEOMETRY | Geometry is non-finite or cannot be stored and reloaded | Use dimensions within limits |
+| EXPORT_VALIDATION_FAILED | Output failed format checks, or nothing is exportable | See details.diagnostics |
+| STORAGE_ERROR | Store I/O failed | Check disk space and permissions |
+| STORAGE_CORRUPTION | A stored record or blob fails verification | `storage verify`, then restore a backup |
+| UNAUTHORIZED | Missing write session or wrong origin (HTTP) | Obtain a session token |
+| PATH_TRAVERSAL_DENIED | A path escapes the data directory | Reject |
+
+The runtime marks `SCENE_VERSION_CONFLICT`, `LOCK_CONFLICT` and `JOB_TIMEOUT` retryable.
+It currently returns `LOCK_CONFLICT` when another process holds the store's write lock for
+more than 10 s; retry with the same `request_id`. Scoped agent locks are not enforced.
 
 Error details must be structured and should include backend error codes, affected IDs, measured values, and relevant tolerance settings where available.
 

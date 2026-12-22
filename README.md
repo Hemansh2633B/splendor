@@ -8,13 +8,14 @@ Splendor is specified as a machine-operated 3D modeling environment. Its primary
 
 ## Built with Splendor: Supra Mk4 study
 
-![Real Splendor viewer — stylized Supra Mk4](docs/assets/supra-mk4/front-three-quarter.png)
+![Real Splendor viewer — deep-blue Supra Mk4 study](docs/assets/supra-mk4/front-three-quarter.png)
 
 [Model, screenshots, all eight exports and reopenable project](docs/SUPRA_MK4.md).
-Built headlessly through public operations; all 38 advertised MCP tool names
-exercised successfully across the model and a separate B-Rep engineering scene.
-Stylized primitive/CSG study, not accurate Toyota CAD; limitations and refusals
-are recorded rather than hidden.
+Built headlessly through public operations, with lofted bodywork, Boolean wheel
+openings and primitive hardware; all 39 advertised MCP tool names exercised
+successfully across the model and a separate B-Rep engineering scene. A stylized
+study, not accurate Toyota CAD; limitations and refusals are recorded rather than
+hidden.
 
 ## Connect your coding agent
 
@@ -86,7 +87,7 @@ and [engineering report, tools and limitations](docs/BREP_ENGINEERING.md).
 Explicit exports are saved under `$SPLENDOR_DATA_DIR/exports/<export_id>/`;
 review bundles under `$SPLENDOR_DATA_DIR/bundles/<asset_id>/`.
 Editable native work stays in **SQLite plus JSON geometry blobs**, not a single
-portable project file. **Native B-Rep STEP is available experimentally via a separate explicit tool;
+portable project file (`splendor-cli storage backup DIR` makes a verified copy of it). **Native B-Rep STEP is available experimentally via a separate explicit tool;
 analytic IGES, binary FBX/USDC, and USDZ remain unsupported.**
 See [file formats, units, and conversion losses](docs/FILE_FORMATS.md).
 

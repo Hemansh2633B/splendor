@@ -4,6 +4,9 @@
 //! `difference`, `intersection`), mesh simplification/decimation, subdivision, repair,
 //! and topological halfedge analysis.
 
+mod loft;
+pub use loft::{Loft, MAX_LOFT_CONTROLS, MAX_LOFT_SUBDIVISIONS, MAX_LOFT_VERTICES};
+
 use manifold_rust::linalg::{Mat3x4, Vec2, Vec3};
 use manifold_rust::manifold::Manifold;
 use manifold_rust::types::{Error as ManifoldError, MeshGLP, Polygons};
@@ -121,6 +124,30 @@ impl ManifoldMeshKernel {
             )));
         }
         Ok(m_merged)
+    }
+
+    /// A watertight solid lofted through cross-section rings.
+    pub fn loft(&self, loft: &Loft<'_>) -> Result<GeometryHandle, GeometryError> {
+        let surface = loft.mesh()?;
+        let manifold = Self::mesh_data_to_manifold(&surface)?;
+        let mesh = Self::manifold_to_mesh_data(
+            &manifold,
+            RepresentationFamily::Mesh,
+            surface.conversion_lossy,
+        )?;
+        let stats = analyze_mesh_topology(&mesh);
+        if !stats.is_manifold || !stats.is_watertight {
+            return Err(GeometryError::InvalidTopology(
+                "The loft is not watertight; check the point order of the sections.".to_string(),
+            ));
+        }
+        let faces = infer_planar_face_descriptors(&mesh);
+        Ok(GeometryHandle::new(
+            new_id("geom"),
+            MESH_BACKEND_NAME,
+            MESH_BACKEND_VERSION,
+            GeometryPayload::Mesh { mesh, faces },
+        ))
     }
 
     /// Build a `Manifold` from a `PrimitiveSpec`.

@@ -58,6 +58,89 @@ fn tolerance(t: f64) -> Result<(), GeometryError> {
     }
     Ok(())
 }
+/// Grid cells truck creates when meshing a face of `surface` at `tol`, or `None` past
+/// `max_cells`. Surfaces of revolution have their own rule, bounded by their size, so it is
+/// asked. Other surfaces repeat the rule of `truck_geotrait::algo::surface::parameter_division`
+/// (split both parameters of every cell that strays more than `tol` from its corners), which
+/// has no limit of its own. Unbounded surfaces are planes, meshed from their boundary alone.
+fn grid_cells(surface: &Surface, tol: f64, max_cells: usize) -> Option<usize> {
+    let (Some((u0, u1)), Some((v0, v1))) = surface.try_range_tuple() else {
+        return Some(0);
+    };
+    if let Surface::RevolutedCurve(_) = surface {
+        // The surface spans a full turn, but each face covers a third of it or less: truck
+        // sweeps revolutions in thirds, and Booleans only trim faces.
+        let (udiv, vdiv) = surface.parameter_division(((u0, u1), (v0, v1)), tol);
+        let cells = (udiv.len() - 1).checked_mul(vdiv.len() - 1)?.div_ceil(3);
+        return (cells <= max_cells).then_some(cells);
+    }
+    let (mut udiv, mut vdiv) = (vec![u0, u1], vec![v0, v1]);
+    loop {
+        let cells = (udiv.len() - 1).checked_mul(vdiv.len() - 1)?;
+        if cells > max_cells {
+            return None;
+        }
+        let (mut split_u, mut split_v) = (vec![false; udiv.len() - 1], vec![false; vdiv.len() - 1]);
+        for (i, u) in udiv.windows(2).enumerate() {
+            for (j, v) in vdiv.windows(2).enumerate() {
+                if split_u[i] && split_v[j] {
+                    continue;
+                }
+                // Truck samples a pseudo-random point near the middle of the cell.
+                let (p, q) = (0.45, 0.45);
+                let point = surface.subs(u[0] * (1.0 - p) + u[1] * p, v[0] * (1.0 - q) + v[1] * q);
+                let flat = Point3::from_vec(
+                    surface.subs(u[0], v[0]).to_vec() * (1.0 - p) * (1.0 - q)
+                        + surface.subs(u[0], v[1]).to_vec() * (1.0 - p) * q
+                        + surface.subs(u[1], v[0]).to_vec() * p * (1.0 - q)
+                        + surface.subs(u[1], v[1]).to_vec() * p * q,
+                );
+                if point.distance2(flat) > tol * tol {
+                    split_u[i] = true;
+                    split_v[j] = true;
+                }
+            }
+        }
+        if !split_u.contains(&true) {
+            return Some(cells);
+        }
+        udiv = bisect(&udiv, &split_u);
+        vdiv = bisect(&vdiv, &split_v);
+    }
+}
+fn bisect(divisions: &[f64], split: &[bool]) -> Vec<f64> {
+    let mut out = vec![divisions[0]];
+    for (pair, &split) in divisions.windows(2).zip(split) {
+        if split {
+            out.push((pair[0] + pair[1]) / 2.0);
+        }
+        out.push(pair[1]);
+    }
+    out
+}
+/// Refuse work that would mesh more than about `max_triangles` triangles. Meshing and
+/// Booleans both triangulate every face; without this check a large curved face at a fine
+/// tolerance needs gigabytes and aborts the process.
+fn check_mesh_size<'a>(
+    boundaries: impl IntoIterator<Item = &'a Boundary>,
+    tol: f64,
+    max_triangles: usize,
+) -> Result<(), GeometryError> {
+    let mut cells_left = max_triangles / 2;
+    for face in boundaries
+        .into_iter()
+        .flat_map(|b| &b.boundaries)
+        .flat_map(|shell| &shell.faces)
+    {
+        let Some(cells) = grid_cells(&face.surface, tol, cells_left) else {
+            return Err(GeometryError::ResourceLimit(format!(
+                "Meshing this solid at {tol} mm tolerance would exceed {max_triangles} triangles; use a coarser tolerance or a smaller curved part."
+            )));
+        };
+        cells_left -= cells;
+    }
+    Ok(())
+}
 fn names(s: &StoredSolid) -> Vec<String> {
     s.names
         .iter()
@@ -648,7 +731,7 @@ impl GeometryKernel for TruckBrepKernel {
         tf.validate()
             .map_err(|e| GeometryError::InvalidParameter(e.message))?;
         // Restrict to rigid positive transforms initially; do not distort analytic metric silently.
-        if tf.scale != [1.; 3] {
+        if tf.scale.iter().any(|s| (s - 1.0).abs() > 1e-9) {
             return Err(unsupported(
                 "transform",
                 "Only unit-scale rigid transforms qualified",
@@ -683,6 +766,11 @@ impl GeometryKernel for TruckBrepKernel {
         let y = read(b)?;
         let lhs = reconstruct(&x)?;
         let mut rhs = reconstruct(&y)?;
+        check_mesh_size(
+            [&x.boundary, &y.boundary],
+            tol,
+            TessellationOptions::default().max_triangles,
+        )?;
         guarded(|| {
             let result = match op {
                 BooleanOperation::Union => truck_shapeops::or(&lhs, &rhs, tol),
@@ -741,8 +829,11 @@ impl GeometryKernel for TruckBrepKernel {
         tolerance(opts.chord_tolerance_mm)?;
         let s = read(h)?;
         reconstruct(&s)?;
+        check_mesh_size([&s.boundary], opts.chord_tolerance_mm, opts.max_triangles)?;
         guarded(|| {
-            let meshed = s.boundary.triangulation(opts.chord_tolerance_mm);
+            // The robust variant also finds surface parameters near poles and seams; the
+            // plain one fails on larger spheres and tori (radius 100 mm, for example).
+            let meshed = s.boundary.robust_triangulation(opts.chord_tolerance_mm);
             if meshed
                 .boundaries
                 .iter()
@@ -754,6 +845,17 @@ impl GeometryKernel for TruckBrepKernel {
                 ));
             }
             let mut p = meshed.to_polygon();
+            // Only positions are kept. Welding also the normals and UVs compares every pair
+            // of equal values (all along a cylinder side), which needs gigabytes.
+            {
+                let mesh = &mut p.debug_editor();
+                mesh.attributes.normals.clear();
+                mesh.attributes.uv_coords.clear();
+                for vertex in mesh.faces.face_iter_mut().flatten() {
+                    vertex.uv = None;
+                    vertex.nor = None;
+                }
+            }
             p.put_together_same_attrs(1e-7).remove_unused_attrs();
             let mesh = MeshData {
                 positions: p.positions().iter().map(|p| [p.x, p.y, p.z]).collect(),
@@ -761,6 +863,8 @@ impl GeometryKernel for TruckBrepKernel {
                     .faces()
                     .triangle_iter()
                     .map(|t| t.map(|v| v.pos as u32))
+                    // Welding collapses the triangles at a pole to zero area.
+                    .filter(|t| t[0] != t[1] && t[1] != t[2] && t[0] != t[2])
                     .collect(),
                 normals: vec![],
                 uvs: vec![],
@@ -822,3 +926,45 @@ pub fn verify_native_step_structure(bytes: &[u8]) -> Result<(), GeometryError> {
 
 #[path = "topology_impl.rs"]
 mod topology_impl;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The triangle budget is checked against this estimate, so it must not fall short of
+    /// what truck builds, nor run so high that solids well within the budget are refused.
+    #[test]
+    fn mesh_estimate_of_revolved_solids_matches_what_is_built() {
+        for spec in [
+            PrimitiveSpec::Sphere {
+                radius: 100.,
+                segments: 32,
+            },
+            PrimitiveSpec::Torus {
+                major_radius: 100.,
+                minor_radius: 30.,
+                major_segments: 32,
+                minor_segments: 16,
+            },
+        ] {
+            let handle = TruckBrepKernel.create_primitive(spec.clone()).unwrap();
+            let solid = read(&handle).unwrap();
+            let estimate: usize = solid
+                .boundary
+                .boundaries
+                .iter()
+                .flat_map(|shell| &shell.faces)
+                .map(|face| 2 * grid_cells(&face.surface, 0.05, usize::MAX).unwrap())
+                .sum();
+            let built = TruckBrepKernel
+                .tessellate(&handle, TessellationOptions::default())
+                .unwrap()
+                .indices
+                .len();
+            assert!(
+                estimate * 10 >= built * 9 && estimate <= built * 2,
+                "{spec:?}: estimated {estimate}, built {built}"
+            );
+        }
+    }
+}

@@ -179,7 +179,8 @@ matches. It cannot use the stale reference as the current geometry target.
 ### `geometry.brep.topology.lineage`
 
 Required: `scene_id`, `entity_id`. Optional `source_resource_id` (current or direct
-parent), `operation_id` filter/precondition, expected scene/resource preconditions.
+parent), `expected_operation_id` precondition (a caller-supplied envelope `operation_id`
+is checked the same way), expected scene/resource preconditions.
 Without a source, enumerates direct parents. Returns versioned records per source
 topology item, destination resource, operation ID and explicit uncertainty.
 Primitives have no source parents and return an empty record list. Historical
@@ -187,8 +188,7 @@ resources not current must be queried by resolving their issued references;
 there is no global operation-ID search endpoint.
 
 All three tools are read-only: no scene mutation or allocation of scene versions.
-There is no standalone reference registry; existing request/idempotency storage
-may retain serialized read responses, including their reference values. Existing `face.inspect`/`edge.inspect` remain scoped opaque-ID
+There is no standalone reference registry, and reads record nothing. Existing `face.inspect`/`edge.inspect` remain scoped opaque-ID
 inspection of the **current** resource; they do not provide cross-edit identity.
 MCP stdout remains JSON-RPC only. Setup generator for all four clients is unchanged.
 

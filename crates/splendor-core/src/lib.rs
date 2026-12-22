@@ -26,6 +26,10 @@ pub const SCENE_SCHEMA_VERSION: &str = "1.0.0";
 /// Canonical review manifest version.
 pub const MANIFEST_VERSION: &str = "1.0.0";
 
+/// Largest accepted magnitude for any input length, translation or scale, in scene units.
+/// Areas and volumes computed within this bound stay finite and serializable.
+pub const MAX_COORDINATE: f64 = 1.0e9;
+
 /// Generate a prefixed unique identifier (e.g. `scene_...`, `op_...`, `job_...`).
 pub fn new_id(prefix: &str) -> String {
     let raw = Uuid::new_v4().simple().to_string();
@@ -306,6 +310,7 @@ impl QuantityVec3 {
 
 /// 3D rigid/affine transform with translation, quaternion `[x, y, z, w]`, and dimensionless scale.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct Transform3D {
     #[serde(default)]
     pub translation: [f64; 3],
@@ -371,9 +376,9 @@ impl Transform3D {
             ));
         }
         let q_len_sq = self.rotation.iter().map(|v| v * v).sum::<f64>();
-        if q_len_sq < 1e-12 {
+        if !(1e-12..=1e12).contains(&q_len_sq) {
             return Err(SplendorError::invalid_argument(
-                "Transform quaternion cannot have zero norm.",
+                "Transform quaternion norm must be finite and nonzero.",
             ));
         }
         if self.scale.iter().any(|&s| s.abs() < 1e-9) {
@@ -381,7 +386,35 @@ impl Transform3D {
                 "Transform scale components must be non-zero.",
             ));
         }
+        if self
+            .translation
+            .iter()
+            .chain(&self.scale)
+            .any(|v| v.abs() > MAX_COORDINATE)
+        {
+            return Err(SplendorError::invalid_argument(format!(
+                "Transform translation and scale magnitudes must not exceed {MAX_COORDINATE:e}."
+            )));
+        }
         Ok(())
+    }
+
+    /// `self` expressed in the coordinates of `frame`, so that `frame.compose(&result)`
+    /// reproduces `self`. `None` when that needs shear, which this representation cannot hold.
+    pub fn relative_to(&self, frame: &Self) -> Option<Self> {
+        if *frame == Self::identity() {
+            return Some(*self);
+        }
+        let target = frame.to_matrix().inverse() * self.to_matrix();
+        let relative = Self::from_matrix(target);
+        let scale = target
+            .to_cols_array()
+            .iter()
+            .fold(1.0_f64, |m, v| m.max(v.abs()));
+        relative
+            .to_matrix()
+            .abs_diff_eq(target, 1e-9 * scale)
+            .then_some(relative)
     }
 
     /// Column-major 4x4 homogeneous matrix (`T * R * S`).
@@ -591,6 +624,9 @@ pub enum ErrorCode {
     SandboxViolation,
     IdempotencyKeyReused,
     StorageError,
+    StorageCorruption,
+    InvalidGeometry,
+    ExportValidationFailed,
     Unauthorized,
     PathTraversalDenied,
     InternalError,
@@ -603,6 +639,38 @@ impl ErrorCode {
             Self::SceneVersionConflict | Self::LockConflict | Self::JobTimeout
         )
     }
+
+    /// What a caller can do about this error.
+    pub fn recovery_hint(self) -> Option<&'static str> {
+        Some(match self {
+            Self::InvalidArgument => {
+                "Correct the reported fields; MCP tool discovery lists each tool's schema."
+            }
+            Self::UnsupportedCapability => {
+                "Call system.capabilities for supported tools, kernels and formats."
+            }
+            Self::SceneVersionConflict => {
+                "Re-read the scene (scene.inspect), then resend against its current version ID."
+            }
+            Self::SceneNotFound => "List scenes with scene.list, or create one with scene.create.",
+            Self::BranchNotFound => "Use an existing branch_id; the default is 'main'.",
+            Self::EntityNotFound => "Inspect the scene or list records to obtain current IDs.",
+            Self::LockConflict => "The store is busy; retry shortly with the same request_id.",
+            Self::IdempotencyKeyReused => "Use a new request_id for a different request.",
+            Self::ResourceLimitExceeded => {
+                "Reduce input size or complexity; system.capabilities reports the limits."
+            }
+            Self::JobTimeout => "Reduce the workload or raise timeout_ms within the limits.",
+            Self::StorageCorruption => {
+                "Run 'splendor-cli storage verify' and restore from a backup."
+            }
+            Self::InvalidGeometry => "Use finite dimensions within the documented limits.",
+            Self::ExportValidationFailed => {
+                "Check that the scene has visible geometry; see details.diagnostics."
+            }
+            _ => return None,
+        })
+    }
 }
 
 /// Structured, machine-readable Splendor error (`docs/AI_PROTOCOL.md`).
@@ -614,6 +682,8 @@ pub struct SplendorError {
     pub retryable: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub details: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recovery_hint: Option<String>,
 }
 
 impl SplendorError {
@@ -623,7 +693,23 @@ impl SplendorError {
             message: message.into(),
             retryable: code.is_retryable(),
             details: None,
+            recovery_hint: code.recovery_hint().map(str::to_owned),
         }
+    }
+
+    /// An `INVALID_ARGUMENT` with machine-readable `details.field_errors`.
+    pub fn invalid_fields(tool: &str, errors: Vec<(String, String)>) -> Self {
+        let summary = errors
+            .iter()
+            .map(|(field, message)| format!("{field}: {message}"))
+            .collect::<Vec<_>>()
+            .join("; ");
+        let errors: Vec<_> = errors
+            .into_iter()
+            .map(|(field, message)| serde_json::json!({ "field": field, "message": message }))
+            .collect();
+        Self::invalid_argument(format!("Invalid arguments for {tool}: {summary}"))
+            .with_details(serde_json::json!({ "field_errors": errors }))
     }
 
     pub fn with_details(mut self, details: serde_json::Value) -> Self {

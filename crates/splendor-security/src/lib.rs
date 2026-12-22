@@ -22,6 +22,11 @@ pub struct ResourceLimits {
     pub max_repair_attempts: usize,
     pub max_annotation_text_chars: usize,
     pub max_artifact_bytes: u64,
+    pub max_request_bytes: usize,
+    pub max_scene_document_bytes: usize,
+    pub max_queued_jobs: usize,
+    /// Verified geometry kept in memory between calls, measured in blob file bytes.
+    pub max_geometry_cache_bytes: u64,
 }
 
 impl Default for ResourceLimits {
@@ -37,6 +42,10 @@ impl Default for ResourceLimits {
             max_repair_attempts: 5,
             max_annotation_text_chars: 4_000,
             max_artifact_bytes: 128 * 1024 * 1024,
+            max_request_bytes: 1024 * 1024,
+            max_scene_document_bytes: 32 * 1024 * 1024,
+            max_queued_jobs: 64,
+            max_geometry_cache_bytes: 64 * 1024 * 1024,
         }
     }
 }

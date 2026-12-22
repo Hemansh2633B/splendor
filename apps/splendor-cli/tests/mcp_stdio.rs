@@ -152,6 +152,57 @@ fn mcp_stdio_handshake_catalog_and_version_pinned_annotation() {
 }
 
 #[test]
+fn an_oversized_request_is_refused_and_the_session_continues() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
+        .arg("mcp")
+        .env("SPLENDOR_DATA_DIR", dir.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let stdout = child.stdout.take().unwrap();
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(stdout).lines() {
+            if tx.send(line.unwrap()).is_err() {
+                break;
+            }
+        }
+    });
+    let mut send = |v: Value| writeln!(stdin, "{v}").unwrap();
+    let recv = || -> Value {
+        let line = rx
+            .recv_timeout(Duration::from_secs(30))
+            .expect("MCP response timeout");
+        serde_json::from_str(&line).unwrap()
+    };
+    let create = |id: u32, scene: String| json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":"scene.create","arguments":{"id":scene}}});
+    send(
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"splendor-test","version":"1"}}}),
+    );
+    recv();
+    send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
+    // Far over the line limit: dropped unread, but the request is still answered.
+    send(create(2, "x".repeat(8 << 20)));
+    let refused = recv();
+    assert_eq!(refused["id"], 2);
+    assert_eq!(refused["error"]["code"], -32600);
+    // Over the engine's request limit only: the structured Splendor error.
+    send(create(3, "x".repeat(2 << 20)));
+    let limited = recv();
+    let envelope: Value =
+        serde_json::from_str(limited["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(envelope["error"]["code"], "RESOURCE_LIMIT_EXCEEDED");
+    send(create(4, "after".into()));
+    let created = recv();
+    assert_eq!(created["result"]["isError"], false, "{created}");
+    child.kill().unwrap();
+    child.wait().unwrap();
+}
+
+#[test]
 fn setup_is_side_effect_free_and_rejects_bad_arguments() {
     let dir = tempfile::tempdir().unwrap();
     for client in ["claude", "codex", "opencode", "hermes"] {
@@ -185,4 +236,22 @@ fn setup_is_side_effect_free_and_rejects_bad_arguments() {
         0,
         "setup must not open a DB or write configuration"
     );
+}
+
+#[test]
+fn a_one_shot_cli_call_runs_its_submitted_job_to_completion() {
+    let dir = tempfile::tempdir().unwrap();
+    let call = |tool: &str, args: Value| -> Value {
+        let output = Command::new(env!("CARGO_BIN_EXE_splendor-cli"))
+            .args(["call", tool, &args.to_string()])
+            .env("SPLENDOR_DATA_DIR", dir.path())
+            .output()
+            .unwrap();
+        serde_json::from_slice(&output.stdout).unwrap()
+    };
+    assert_eq!(call("scene.create", json!({"id": "s"}))["status"], "ok");
+    let job = call("qa.submit", json!({"scene_id": "s"}));
+    assert_eq!(job["status"], "ok", "{job}");
+    let finished = call("jobs.get", json!({"job_id": job["data"]["job_id"]}));
+    assert_eq!(finished["data"]["state"], "SUCCEEDED", "{finished}");
 }

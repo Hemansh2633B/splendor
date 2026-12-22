@@ -1,18 +1,18 @@
 # 105-feature implementation status
 
-Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests do not establish the entire feature requirement. See [implementation boundary and executed gates](IMPLEMENTATION.md). Allowed statuses: NOT_STARTED, IN_PROGRESS, EXPERIMENTAL, IMPLEMENTED, VERIFIED, DEFERRED, BLOCKED.
+Updated 2026-12-21. No whole catalog capability is marked VERIFIED: narrow tests do not establish the entire feature requirement. See [implementation boundary and executed gates](IMPLEMENTATION.md). Allowed statuses: NOT_STARTED, IN_PROGRESS, EXPERIMENTAL, IMPLEMENTED, VERIFIED, DEFERRED, BLOCKED.
 
 | # | Capability | Status | Evidence / limitation |
 |---:|---|---|---|
 | 1 | Zero-GUI headless core | EXPERIMENTAL | Rust CLI/server and headless enclosure acceptance test. |
-| 2 | Native MCP and tool-call server | EXPERIMENTAL | rmcp stdio handshake and annotation retrieval tested; schemas need comprehensive runtime enforcement. |
+| 2 | Native MCP and tool-call server | EXPERIMENTAL | rmcp stdio handshake, annotation retrieval and catalog parity tested; tool arguments are strictly validated at runtime. |
 | 3 | Copy-on-write state snapshots | EXPERIMENTAL | Immutable SQLite versions; whole-document serialization, not structural copy-on-write. |
 | 4 | DAG scene version tree | EXPERIMENTAL | Scene diff/merge library and immutable versions; merge/cherry-pick transport absent. |
 | 5 | Deterministic replay log | EXPERIMENTAL | Operation log recorded; deterministic replay runner absent. |
 | 6 | Parallel multi-agent scene locking | EXPERIMENTAL | Lease data model exists; dispatcher lock enforcement incomplete. |
 | 7 | Token-compressed scene serialization | EXPERIMENTAL | Compact serializer library exists; no bounded context tool. |
-| 8 | Asynchronous batch job queue | EXPERIMENTAL | CPU scheduler and QA job tools; general geometry job routing unfinished. |
-| 9 | Resource and compute guardrails | EXPERIMENTAL | Body/segment/entity/polygon caps; hard memory isolation absent. |
+| 8 | Asynchronous batch job queue | EXPERIMENTAL | Bounded queue with heartbeats, abandonment detection and cross-process cancel; only QA runs as a job. |
+| 9 | Resource and compute guardrails | EXPERIMENTAL | Body/segment/entity/polygon, coordinate, request, artifact and job-queue limits; hard memory isolation absent. |
 | 10 | Deterministic seed control | EXPERIMENTAL | Seed recorded; no general procedural seed system. |
 | 11 | Sandbox isolation | NOT_STARTED | No implemented acceptance path. |
 | 12 | Streaming delta updates | NOT_STARTED | No implemented acceptance path. |
@@ -23,7 +23,7 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 17 | Procedural node-graph compiler | NOT_STARTED | No implemented acceptance path. |
 | 18 | Neural 3D latent-to-mesh bridge | NOT_STARTED | No implemented acceptance path. |
 | 19 | Feature-history auto-reconstruction | NOT_STARTED | No implemented acceptance path. |
-| 20 | Analytic curve and surface sweeps | EXPERIMENTAL | Truck convex-profile extrusion and bounded full revolution tested; no general loft/sweep continuity contract. |
+| 20 | Analytic curve and surface sweeps | EXPERIMENTAL | Truck convex-profile extrusion and bounded full revolution tested; `geometry.loft` skins cross-sections into a tessellated mesh solid (not analytic surfaces). No sweep or surface-continuity contract. |
 | 21 | Volumetric voxel remesher | NOT_STARTED | No implemented acceptance path. |
 | 22 | Subdivision surface engine | NOT_STARTED | No implemented acceptance path. |
 | 23 | Deformation lattice and cage modifiers | NOT_STARTED | No implemented acceptance path. |
@@ -79,7 +79,7 @@ Updated 2026-12-09. No whole catalog capability is marked VERIFIED: narrow tests
 | 73 | Spring and mechanism motion previewer | NOT_STARTED | No implemented acceptance path. |
 | 74 | Ragdoll and physics collider auto-rigging | NOT_STARTED | No implemented acceptance path. |
 | 75 | Geometric linter and compiler diagnostics | EXPERIMENTAL | Topology checks and explicit NOT_RUN manufacturing checks; no full wall-thickness validation. |
-| 76 | Volumetric intersection/clipping detector | EXPERIMENTAL | Mesh intersection QA; no contact proof. |
+| 76 | Volumetric intersection/clipping detector | EXPERIMENTAL | Mesh intersection QA (open meshes are INCONCLUSIVE); no contact proof. |
 | 77 | Floating component detector | EXPERIMENTAL | AABB support heuristic only. |
 | 78 | Multi-angle diagnostic contact sheets | EXPERIMENTAL | Deterministic SVG contact sheet; no perspective/PNG acceptance test. |
 | 79 | False-color diagnostic passes | EXPERIMENTAL | Wireframe only, no full diagnostic pass suite. |

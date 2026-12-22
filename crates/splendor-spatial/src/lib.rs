@@ -2,6 +2,7 @@
 //! clearance computation, and contact analysis (`Section 6`, `Section 7`, `docs/AI_PROTOCOL.md`).
 
 use glam::DVec3;
+use manifold_rust::manifold::Manifold;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use splendor_core::{AxisDirection, BoundingBox3D, LengthUnit, SplendorError, Transform3D};
@@ -475,6 +476,26 @@ pub struct ClearanceReport {
     pub is_intersecting: bool,
     pub overlap_volume: f64,
     pub method: String,
+}
+
+/// A world-space mesh converted once for repeated overlap queries.
+pub struct SolidBody(Option<Manifold>);
+
+impl SolidBody {
+    pub fn new(mesh: &MeshData) -> Self {
+        Self(ManifoldMeshKernel::mesh_data_to_manifold(mesh).ok())
+    }
+
+    /// Volume of the intersection in scene units cubed, or `None` if either mesh could not be
+    /// built into a solid.
+    pub fn overlap_volume(&self, other: &Self) -> Option<f64> {
+        let intersection = self.0.as_ref()?.intersection(other.0.as_ref()?);
+        Some(if intersection.is_empty() {
+            0.0
+        } else {
+            intersection.volume().abs()
+        })
+    }
 }
 
 /// Compute exact surface-to-surface clearance and volumetric intersection between two world-space meshes.

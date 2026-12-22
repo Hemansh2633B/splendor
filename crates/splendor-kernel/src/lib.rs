@@ -6,6 +6,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use splendor_core::{
     sha256_hex, BoundingBox3D, ErrorCode, RepresentationFamily, SplendorError, Transform3D,
+    MAX_COORDINATE,
 };
 use thiserror::Error;
 
@@ -28,7 +29,7 @@ pub struct KernelCapabilities {
 
 /// Parametric primitive specification in canonical scene length units.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(tag = "primitive", rename_all = "snake_case")]
+#[serde(tag = "primitive", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PrimitiveSpec {
     /// Axis-aligned box centered at local origin `[-sx/2..+sx/2, -sy/2..+sy/2, -sz/2..+sz/2]`.
     Box { size: [f64; 3] },
@@ -89,6 +90,32 @@ fn default_minor_segments() -> u32 {
 }
 
 impl PrimitiveSpec {
+    fn lengths(&self) -> Vec<f64> {
+        match *self {
+            Self::Box { size } => size.to_vec(),
+            Self::Cube { size } => vec![size],
+            Self::Sphere { radius, .. } => vec![radius],
+            Self::Cylinder { radius, height, .. } => vec![radius, height],
+            Self::Cone {
+                radius_bottom,
+                radius_top,
+                height,
+                ..
+            } => vec![radius_bottom, radius_top, height],
+            Self::Torus {
+                major_radius,
+                minor_radius,
+                ..
+            } => vec![major_radius, minor_radius],
+            Self::Capsule {
+                radius,
+                cylinder_height,
+                ..
+            } => vec![radius, cylinder_height],
+            Self::Plane { size, thickness } => vec![size[0], size[1], thickness],
+        }
+    }
+
     pub fn kind_name(&self) -> &'static str {
         match self {
             Self::Box { .. } => "box",
@@ -112,6 +139,11 @@ impl PrimitiveSpec {
                 Ok(())
             }
         };
+        if let Some(v) = self.lengths().iter().find(|v| v.abs() > MAX_COORDINATE) {
+            return Err(GeometryError::InvalidParameter(format!(
+                "Primitive lengths must not exceed {MAX_COORDINATE:e} (got {v:e})."
+            )));
+        }
         match *self {
             Self::Box { size } => {
                 pos(size[0], "size[0]")?;
@@ -377,6 +409,8 @@ pub struct TessellationOptions {
     pub sdf_grid_resolution: u32,
     pub compute_normals: bool,
     pub compute_uvs: bool,
+    /// Refuse to mesh curved boundary surfaces whose triangle count would exceed this.
+    pub max_triangles: usize,
 }
 
 impl Default for TessellationOptions {
@@ -387,6 +421,7 @@ impl Default for TessellationOptions {
             sdf_grid_resolution: 48,
             compute_normals: true,
             compute_uvs: true,
+            max_triangles: 1_000_000,
         }
     }
 }
@@ -839,6 +874,9 @@ pub enum GeometryError {
     InvalidTopology(String),
     #[error("Kernel internal error: {0}")]
     KernelFailure(String),
+    /// Refused before the work was done because its result would be too large.
+    #[error("Resource limit exceeded: {0}")]
+    ResourceLimit(String),
 }
 
 impl GeometryError {
@@ -868,6 +906,7 @@ impl GeometryError {
             }
             Self::InvalidTopology(msg) => SplendorError::new(ErrorCode::TopologyInvalid, msg),
             Self::KernelFailure(msg) => SplendorError::kernel_failure(backend, msg),
+            Self::ResourceLimit(msg) => SplendorError::new(ErrorCode::ResourceLimitExceeded, msg),
         }
     }
 }

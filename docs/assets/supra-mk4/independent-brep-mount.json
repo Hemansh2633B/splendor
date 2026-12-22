@@ -11,7 +11,7 @@
   "surface_types": [
     "GeomAbs_SurfaceType.GeomAbs_Plane"
   ],
-  "volume_mm3": 47567.999999999985,
+  "volume_mm3": 47567.99999999999,
   "bounds_min_mm": [
     -50.0000001,
     -35.0000001,

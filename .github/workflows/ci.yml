@@ -103,7 +103,7 @@ jobs:
           cargo run -p splendor-operations --example supra_mk4 --offline > artifacts/supra/build-report.json
           node scripts/car-artifacts.cjs artifacts/supra
           cargo run -p splendor-operations --example supra_feature_exercise --offline > artifacts/supra/feature-exercise.json
-          node viewer/tests/car-readers.cjs artifacts/supra 15636 81
+          node viewer/tests/car-readers.cjs artifacts/supra 44894 136
           python -m pip install usd-core==26.11
           python scripts/validate-supra-packages.py artifacts/supra
           cargo build -p splendor-server -p splendor-cli --offline
@@ -117,7 +117,7 @@ jobs:
             sleep 1
           done
           node viewer/tests/supra-review.cjs
-          SPLENDOR_TEST_PARTS=81 SPLENDOR_TEST_PART='high rear wing' SPLENDOR_TEST_SCREENSHOT=artifacts/supra/viewer-controls-smoke.png node viewer/tests/smoke.cjs
+          SPLENDOR_TEST_PARTS=136 SPLENDOR_TEST_PART='high rear wing' SPLENDOR_TEST_SCREENSHOT=artifacts/supra/viewer-controls-smoke.png node viewer/tests/smoke.cjs
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 [dependencies]
 splendor-operations.workspace = true
+splendor-storage.workspace = true
 splendor-mcp.workspace = true
 splendor-api.workspace = true
 splendor-security.workspace = true

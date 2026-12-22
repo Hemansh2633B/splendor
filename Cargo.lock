@@ -1154,6 +1154,7 @@ dependencies = [
  "splendor-operations",
  "splendor-scene",
  "splendor-security",
+ "splendor-storage",
  "tempfile",
  "tokio",
 ]
@@ -1275,10 +1276,12 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "glam",
+ "rusqlite",
  "rustc-hash",
  "schemars",
  "serde",
  "serde_json",
+ "serde_path_to_error",
  "splendor-core",
  "splendor-export",
  "splendor-jobs",
@@ -1401,6 +1404,7 @@ dependencies = [
  "splendor-qa",
  "splendor-scene",
  "splendor-security",
+ "tempfile",
 ]
 
 [[package]]
@@ -1622,7 +1626,7 @@ dependencies = [
 
 [[package]]
 name = "truck-geometry"
-version = "0.5.0"
+version = "0.5.0+splendor.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 dependencies = [
  "serde",
