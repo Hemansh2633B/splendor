@@ -1,6 +1,6 @@
 [package]
 name = "truck-geometry"
-version = "0.5.0"
+version = "0.5.0+splendor.1"
 authors = [
     "Yoshinori Tanimura <tanimura@ricos.co.jp>",
 ]

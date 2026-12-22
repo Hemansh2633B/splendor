@@ -1,7 +1,7 @@
 # Supra Mk4 — actually built with Splendor
 
-A **stylized A80/Supra Mk4-inspired mesh study**, made headlessly through Splendor's
-public Rust operation dispatcher (the same dispatcher used by MCP). These are
+A **deep-blue A80 / Supra Mk4 study**, made headlessly through Splendor's public
+operation dispatcher (the same one the MCP, HTTP and CLI front ends use). These are
 screenshots of the real Three.js viewer and actual exported geometry—not generated
 marketing renders, a mock viewport, or a downloaded third-party car model.
 
@@ -13,27 +13,30 @@ marketing renders, a mock viewport, or a downloaded third-party car model.
 
 ![Actual Splendor viewer: side view](assets/supra-mk4/side.png)
 
-Features modeled: long rounded hood, swept glass canopy, roof panel/pillars, wing
-and uprights/endplates, four round rear lamps, triple projector-style lights,
-mirrors/arms, door handles, side skirts, front intake/ducts/splitter, exhaust tip,
-four toroidal tires and five-spoke rims with brake discs/hubs. Two cross-body
-Boolean cuts create wheel arches; unions join the nose/tail forms to the body.
+Features modeled: lofted lower body and cabin (`geometry.loft`), four wheel openings
+and an intake mouth cut with Boolean differences; windscreen, hatch, door and quarter
+glass, roof seams and wipers; covered headlights with triple projectors, turn signals,
+side markers and splitter; side skirts, mirrors, door lines and handles, side intakes;
+the tall A80 wing; four round tail lamps, garnish, number plate, diffuser and exhaust;
+four wheels with grooved tyres, five-spoke rims, hubs, brake discs and red calipers,
+wheel-well liners and arch lips.
 
-- **81 visible parts**, 85 total entities including four hidden Boolean tools/forms.
-- **15,636 display/export triangles**.
-- Bounds: **4500 × 2050 × 1274 mm**, including mirrors; wheelbase 2550 mm.
-- Coordinates: X forward, Y left, Z up. Scene units mm.
-- Frozen scene version: `scene_v00260`.
+- **136 visible parts**, 141 total entities including five hidden Boolean cutters.
+- **44,894 display/export triangles**.
+- Bounds: **4490 × 1984 × 1278 mm**, including mirrors; wheelbase 2550 mm.
+- Coordinates: X forward, Y left, Z up, ground at z = 0. Scene units mm.
+- Frozen scene version: `scene_v00324`.
 
-This is recognizably a **primitive/CSG-based stylized study**, not an accurate Toyota
-body-surface reconstruction or OEM CAD. The bubble canopy, simplified lamps and
-box-based body proportions are visible limitations. No interior, powertrain,
-suspension, panel-gap engineering, aerodynamic or manufacturing certification.
+This is a **stylized study**, not a Toyota body-surface reconstruction or OEM CAD.
+Proportions are approximate, lofted surfaces are smooth tessellations rather than
+NURBS, and panels, lamps and trim are separate overlapping meshes. There is no
+interior, powertrain, suspension, panel-gap engineering, aerodynamic or
+manufacturing certification.
 
 ## Download the actual files
 
 - [GLB model](assets/supra-mk4/model.glb) — quickest way to inspect/import the car.
-- [Full project and all eight formats ZIP](assets/supra-mk4/supra-mk4-project.zip)
+- [Full project and all eight formats (tar.xz, 8 MB)](assets/supra-mk4/supra-mk4-project.tar.xz)
   — contains GLB, STL, OBJ, STEP, IGES, 3MF, FBX and USDA, screenshots, reports,
   a separate native B-Rep mount STEP, source recipes, plus a reopenable workspace.
 - [Build/report and call log](assets/supra-mk4/build-report.json)
@@ -43,15 +46,15 @@ suspension, panel-gap engineering, aerodynamic or manufacturing certification.
 - [Native B-Rep mount OCCT report](assets/supra-mk4/independent-brep-mount.json)
 - [SHA-256 checksums](assets/supra-mk4/SHA256SUMS.json)
 
-The ZIP's `workspace/` contains a **consistent SQLite backup**, immutable blobs,
+The archive's `workspace/` contains a **consistent SQLite backup**, immutable blobs,
 review bundles and export files; it omits live WAL/SHM files. The archive was
-extracted and reopened through the actual Rust CLI: all 81 visible parts remained,
+extracted and reopened through the actual Rust CLI: all 136 visible parts remained,
 and the persisted pre-edit B-Rep reference correctly resolved UNKNOWN after its
 Boolean edit. This is not merely a bag of exports presented as editable history.
 Run `python scripts/verify-supra-project.py` after building `splendor-cli` to
-repeat checksum/ZIP/SQLite/reopen/reference checks on the checked-in project.
+repeat checksum/archive/SQLite/reopen/reference checks on the checked-in project.
 
-After extracting the archive into a fresh directory:
+After extracting the archive into a fresh directory (`tar -xf supra-mk4-project.tar.xz`):
 
 ```sh
 export SPLENDOR_DATA_DIR="$PWD/workspace"
@@ -69,9 +72,9 @@ accurate Supra component.
 
 ## What I actually exercised
 
-**348 public-dispatcher invocations**: 281 model/build/export calls and 67 additional
-feature-exercise calls. **337 successful calls and 11 intentional structured
-refusals. Every one of the 38 advertised MCP tool names had at least one successful
+**412 public-dispatcher invocations**: 345 model/build/export calls and 67 additional
+feature-exercise calls. **401 successful calls and 11 intentional structured
+refusals. Every one of the 39 advertised MCP tool names had at least one successful
 invocation.** The extra refusal probes include two unadvertised operations.
 
 This is tool-catalog coverage, **not every parameter combination**, every failure
@@ -85,7 +88,8 @@ part of the workspace suite; this modeling example calls the shared dispatcher.
 | `system.capabilities` | Read real backend limits before the engineering exercise |
 | `scene.create`, `.list`, `.inspect`, `.bounds` | Separate car and B-Rep engineering scenes; check geometry and bounds |
 | `scene.snapshot`, `.diff` | Snapshot car/mount, compare before/after mount subtraction |
-| `geometry.primitive.create`, `.transform`, `.boolean`, `.inspect` | Body unions, arch differences, placement; mesh primitives including capsule/plate |
+| `geometry.loft` | 100 calls: bodywork, glazing, trim, spokes, calipers and liners from cross-sections |
+| `geometry.primitive.create`, `.transform`, `.boolean`, `.inspect` | Lamps, hubs and discs from cylinders and tori; five differences for wheel openings and intake; mesh primitives including capsule/plate |
 | `material.assign` | Assign paint/glass/rubber/metal colors to each visible component |
 | `geometry.brep.primitive.create` | Actual box, cube, cylinder, cone, sphere and torus |
 | `geometry.brep.extrude`, `.revolve` | Convex wing-mount profile and bounded hub-like revolution |
@@ -120,16 +124,17 @@ car would be an implicit, unsupported representation conversion. See
 
 ## Validation: what passed and what did not
 
-The assembled car QA report has **405 PASS, 187 WARN, 1 NOT_RUN, zero FAIL**.
-Intentional decorative overlaps contribute warnings. These warnings are retained,
-not hidden or treated as proof that the assembly is printable/manufacturable.
+The assembled car QA report has **681 PASS, 208 WARN, 1 NOT_RUN, zero FAIL**. Every
+part is watertight and manifold, and no part floats. All warnings are the intentional
+overlaps between parts; they are retained, not hidden or treated as proof that the
+assembly is printable/manufacturable. Wall thickness was not measured.
 
-Independent readers recovered **81 parts and 15,636 triangles** from GLB/OBJ/FBX
+Independent readers recovered **136 parts and 44,894 triangles** from GLB/OBJ/FBX
 (Three.js) and faceted STEP (OpenCascade WASM); STL recovered the same triangle
 count. IGES received fixed-record/outline-count checking only. 3MF passed ZIP CRC,
 XML structure, part/triangle counts and index bounds; this is not slicer validation.
-Pixar USD `usd-core` independently opened USDA and recovered all 81 meshes and
-15,636 triangles, Z-up and 0.001 meters-per-unit.
+Pixar USD `usd-core` independently opened USDA and recovered all 136 meshes and
+44,894 triangles, Z-up and 0.001 meters-per-unit.
 
 Native mount STEP independently read by OpenCascade 8.0.1.1.0: **one valid solid,
 11 planar faces, 24 unique edges, 16 vertices, 47568 mm³**, volume tolerance
@@ -138,9 +143,9 @@ INCONCLUSIVE for unchecked paths; independent success does not prove naming.
 
 Real Chromium viewer exercise passed camera/projection presets, wireframe, bounds,
 selection, hide/show, isolate, measurement controls, and same-origin write guards,
-with **no page exceptions**. Screenshots were captured separately with clean
-shading. The side screenshot uses the viewer's Front preset (looking along -Y),
-which shows the longitudinal side of this X-forward car.
+with **no page exceptions**. Screenshots were captured separately with
+`viewer/tests/supra-review.cjs`. The side screenshot uses the viewer's Front preset
+(camera on the -Y side), which shows the side of this X-forward car.
 
 ## Reproduce from source
 
@@ -153,11 +158,12 @@ mkdir -p artifacts/supra
 cargo run -p splendor-operations --example supra_mk4 --offline > artifacts/supra/build-report.json
 node scripts/car-artifacts.cjs artifacts/supra
 cargo run -p splendor-operations --example supra_feature_exercise --offline > artifacts/supra/feature-exercise.json
-node viewer/tests/car-readers.cjs artifacts/supra 15636 81
+node viewer/tests/car-readers.cjs artifacts/supra 44894 136
+# The server embeds viewer/bundle; after viewer source changes, rebuild it first.
 cargo run -p splendor-server --offline
 # Another terminal with viewer dependencies installed:
 node viewer/tests/supra-review.cjs
-SPLENDOR_TEST_PARTS=81 SPLENDOR_TEST_PART='high rear wing' node viewer/tests/smoke.cjs
+SPLENDOR_TEST_PARTS=136 SPLENDOR_TEST_PART='high rear wing' node viewer/tests/smoke.cjs
 ```
 
 `supra_feature_exercise` currently reads the report at `artifacts/supra/build-report.json`
@@ -171,7 +177,8 @@ backup; generate all its input files first. It does not create or fake geometry.
 
 ## Honest remaining limits
 
-No general fillet/chamfer, sweep/loft, native STEP import, exact inertia/mass,
+`geometry.loft` skins cross-sections into a mesh solid; it is not a B-Rep or NURBS
+surface. No general fillet/chamfer, sweep, native STEP import, exact inertia/mass,
 world-coordinate semantic selector, robust coplanar/tangent Boolean guarantee,
 full self-intersection certification or exposed SDF modeling was added. This
 exercise does not turn the broader NOT_STARTED product catalog into working CAD.
@@ -180,12 +187,13 @@ engineering/identity exercises with downloadable evidence.
 
 ## Executed quality gates
 
-Local workspace suite: **37 Rust tests passed**. Strict workspace all-target/
+Local workspace suite: **93 Rust tests passed**. Strict workspace all-target/
 all-feature Clippy, formatting, vendor integrity (**177 packages**), viewer
-**4 tests**, TypeScript typecheck and deterministic bundle build passed. The
-new `supra-acceptance` CI job rebuilds both examples, exercises the entire public
-tool catalog, independently reads the exports, reopens the checked-in project,
-and captures/checks the real browser viewer. Final CI status is reported in the
+**4 tests**, TypeScript typecheck and deterministic bundle build passed, as did
+the car, B-Rep and Supra acceptance steps (**18 of 18**). The `supra-acceptance`
+CI job rebuilds both examples, exercises the entire public tool catalog,
+independently reads the exports, reopens the checked-in project, and
+captures/checks the real browser viewer. Final CI status is reported in the
 handoff, not inferred from these local results.
 
 During execution, the first feature harness exposed that asynchronous job

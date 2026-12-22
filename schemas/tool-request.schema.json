@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://splendor.local/schemas/tool-request.schema.json",
   "title": "Splendor mutating tool request",
-  "description": "Common envelope for version-aware, idempotent scene mutations. Operation-specific tools extend this contract with typed parameters.",
+  "description": "Common envelope for version-aware, idempotent scene mutations. Operation-specific tools extend this contract with typed parameters; MCP discovery publishes each tool's flat argument schema. Envelope fields of the wrong type and unknown fields are rejected.",
   "type": "object",
-  "required": ["protocol_version", "request_id", "branch_id", "expected_scene_version", "operation", "parameters"],
+  "required": ["protocol_version", "request_id", "scene_id", "branch_id", "expected_scene_version", "operation", "parameters"],
   "properties": {
     "protocol_version": {
       "type": "string",
@@ -14,7 +14,13 @@
       "type": "string",
       "minLength": 8,
       "maxLength": 128,
-      "pattern": "^[A-Za-z0-9_-]+$"
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Idempotency key. Retrying the same request returns the original response."
+    },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
     },
     "branch_id": {
       "type": "string",
@@ -26,6 +32,20 @@
       "minLength": 1,
       "maxLength": 128
     },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "dry_run": {
+      "type": "boolean",
+      "description": "Compute and validate the result without persisting anything."
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 3600000
+    },
     "operation": {
       "type": "object",
       "required": ["operation_id"],
@@ -33,7 +53,14 @@
         "operation_id": {
           "type": "string",
           "minLength": 8,
-          "maxLength": 128
+          "maxLength": 128,
+          "description": "Unique in the operation log."
+        },
+        "tool_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "If present, must equal the invoked tool."
         },
         "seed": {
           "type": "integer",
@@ -41,7 +68,9 @@
           "maximum": 4294967295
         },
         "schema_version": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
         }
       },
       "additionalProperties": false

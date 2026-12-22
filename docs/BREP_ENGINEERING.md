@@ -129,11 +129,16 @@ Use the actual current scene version, not the illustrative one above.
 
 Requested tessellation/Boolean tolerance is restricted to **0.01–1.0 mm**, default
 0.05 mm. This is a bounded numerical contract, not symbolic exact arithmetic or a
-certified global Hausdorff error bound. Angular/UV tessellation guarantees are not
+certified global Hausdorff error bound. Truck applies the tolerance to each surface
+direction separately and tests sample points, so facets on doubly curved surfaces can
+lie somewhat further inside than requested (0.07 mm at a 0.05 mm tolerance on a 400 mm
+sphere). The vendored `truck-geometry` is patched to size surfaces of revolution by
+their radius; upstream uses its square root. Angular/UV tessellation guarantees are not
 claimed. Extrusion height is 0.01–10000 mm; profiles have 3–256 points, no holes,
 self intersections, repeated closing point, collinear or reflex corners.
-Only unit-scale rigid backend transforms are qualified. Polygon budget checks
-are partly post-allocation; native process isolation and hard memory admission
+Only unit-scale rigid backend transforms are qualified. Meshing and Booleans that
+would exceed 1 million triangles are refused with `RESOURCE_LIMIT_EXCEEDED` before
+Truck allocates them; other polygon budget checks are partly post-allocation; native process isolation and hard memory admission
 are unfinished. Do not treat this as a hostile-import sandbox.
 
 Upstream transverse intersection routines can refuse or panic. Unwindable panics

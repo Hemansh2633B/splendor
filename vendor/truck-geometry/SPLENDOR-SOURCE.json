@@ -2,5 +2,5 @@
   "repository": "https://github.com/ricosjp/truck.git",
   "commit": "487292c3686c4efd4b4c01acef9ff86136f6f630",
   "subdirectory": "truck-geometry",
-  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md."
+  "modifications": "Linux library manifest normalization, unused dependencies/features removed; Truck array-macro/spade minimums lowered to available tagged sources, std Arc instead of rclite; thiserror1 probe directory relocated. See docs/BREP_KERNEL_EVALUATION.md. 0.5.0+splendor.1: RevolutedCurve::parameter_division divides a surface of revolution by its radius, not by the square root of it, so meshes meet the requested chord tolerance (src/decorators/revolved_curve.rs)."
 }

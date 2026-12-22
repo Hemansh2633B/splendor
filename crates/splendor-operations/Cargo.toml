@@ -11,6 +11,7 @@ rustc-hash = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+serde_path_to_error = { workspace = true }
 splendor-core = { workspace = true }
 splendor-export = { workspace = true }
 splendor-jobs = { workspace = true }
@@ -31,4 +32,5 @@ tokio = { workspace = true }
 workspace = true
 
 [dev-dependencies]
+rusqlite.workspace = true
 tempfile.workspace = true

@@ -162,12 +162,11 @@ with that exact value. This example sets the lid's absolute translation to Z=33.
 cargo run -p splendor-cli --offline -- call geometry.transform '{"scene_id":"mechanical_enclosure","expected_scene_version":"CURRENT_VERSION","request_id":"guide_lid_revision_001","operation_id":"guide_lid_operation_001","entity_id":"removable_lid","transform":{"translation":[0,0,33.5],"rotation":[0,0,0,1],"scale":[1,1,1]}}'
 ```
 
-The edit creates a new scene version without modifying the old one. Keep identical
-request/operation IDs and identical input when retrying the same edit. For a different
-edit, use new IDs and fetch the current version again. A stale version is rejected;
-do not bypass the check by guessing a newer ID. Comprehensive multi-process
-exactly-once behavior and scoped lock enforcement remain unfinished; avoid concurrent
-writers from separate processes in this experimental release.
+The edit creates a new scene version without modifying the old one. Retry the same edit
+with the same `request_id` and input: it is applied once, even across processes. For a
+different edit, use new IDs and fetch the current version again. A stale version is
+rejected; do not bypass the check by guessing a newer ID. Separate processes may write
+concurrently; scoped lock enforcement remains unfinished.
 
 After editing, rerun QA and create a **new** review bundle:
 
@@ -218,11 +217,23 @@ For another local port: `SPLENDOR_PORT=3211 cargo run -p splendor-server --offli
 Keep loopback defaults for ordinary use. Non-loopback exposure requires extra security
 review; it is not a supported authenticated multi-user deployment.
 
-To preserve editable work, stop the server and any CLI writers, then copy the
-**entire data directory**, not just `splendor.sqlite` or `model.glb`. Keep SQLite
-WAL/SHM files if present along with blobs and artifacts. Do not manually modify blob
-files or database rows. Restore a copy by pointing `SPLENDOR_DATA_DIR` at it.
-There is no stable portable `.splendor` single-file project archive or restore CLI.
+To preserve editable work, make a verified backup of the **entire data directory**
+(database, blobs and artifacts), not just `splendor.sqlite` or `model.glb`. It can run
+while the server is in use:
+
+```sh
+cargo run -p splendor-cli --offline -- storage backup /path/to/new-backup
+cargo run -p splendor-cli --offline -- storage restore /path/to/new-backup /path/to/restored
+cargo run -p splendor-cli --offline -- storage verify
+cargo run -p splendor-cli --offline -- storage gc            # preview unreferenced files
+cargo run -p splendor-cli --offline -- storage gc --apply    # remove those older than 1 h
+```
+
+`backup`, `verify` and `gc` use `SPLENDOR_DATA_DIR`; `restore` writes only into the
+target directory you name, which you then select with `SPLENDOR_DATA_DIR`. Each command
+prints a JSON report and exits non-zero if it found problems. Do not manually modify blob
+files or database rows. There is no stable portable `.splendor` single-file project
+archive.
 
 ## 8. Troubleshooting and safety
 
@@ -233,6 +244,8 @@ There is no stable portable `.splendor` single-file project archive or restore C
 | Address already in use | Stop the old server or set another `SPLENDOR_PORT`. |
 | Version conflict | Inspect the current scene, review the intervening change, and submit a new intentional edit. |
 | Idempotency key reused | Same request ID was sent with different input; use a new ID for a new operation. |
+| `LOCK_CONFLICT` | Another process held the store's write lock for over 10 s; retry with the same request ID. |
+| `STORAGE_CORRUPTION` | Run `splendor-cli storage verify` and restore from a backup. |
 | HTTP 403 | Use the printed local URL; browser writes need the same origin and session header. The built-in viewer handles this. |
 | Unsupported format | Choose a format listed by `system.capabilities`; binary FBX/USD, USDZ and analytic CAD export are not implemented. |
 | Empty/failed viewport | Check WebGL support and browser console. Geometry can still be inspected/exported headlessly. |

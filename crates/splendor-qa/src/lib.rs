@@ -3,6 +3,8 @@
 //! Serializes findings strictly conforming to `schemas/qa-finding.schema.json`
 //! (`additionalProperties: false`).
 
+use std::cell::OnceCell;
+
 use chrono::{DateTime, Utc};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -10,7 +12,7 @@ use splendor_core::new_id;
 use splendor_kernel::MeshData;
 use splendor_kernel_mesh::analyze_mesh_topology;
 use splendor_scene::SceneDocument;
-use splendor_spatial::compute_clearance;
+use splendor_spatial::SolidBody;
 
 /// Allowed QA result states (`docs/QA_AND_EXPORT.md` §1, `schemas/qa-finding.schema.json`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
@@ -165,8 +167,10 @@ pub fn run_qa_suite(
     let length_to_mm = scene.units.length.to_mm_factor();
 
     // 1. Per-entity geometric & topological checks
+    let mut closed = Vec::with_capacity(world_meshes.len());
     for (eid, mesh) in world_meshes {
         let stats = analyze_mesh_topology(mesh);
+        closed.push(stats.is_watertight && stats.non_manifold_edges == 0);
         let (signed_vol, _area) = mesh.signed_volume_and_area();
         let bounds = mesh.bounds();
 
@@ -274,7 +278,29 @@ pub fn run_qa_suite(
         }
 
         // Check 1c: Normal / Winding Orientation
-        if stats.is_watertight && signed_vol < -1e-9 {
+        if !stats.is_watertight {
+            findings.push(QaFinding {
+                finding_id: next_fid(),
+                scene_version: scene.version_id.clone(),
+                check_id: "mesh.normals_orientation".to_string(),
+                status: QaStatus::INCONCLUSIVE,
+                severity: QaSeverity::Low,
+                message: format!(
+                    "Entity '{eid}' is open, so signed volume cannot establish its orientation."
+                ),
+                entity_ids: vec![eid.clone()],
+                location: None,
+                measured_value: None,
+                expected_value: Some(serde_json::json!("> 0")),
+                tolerance: None,
+                method: Some("divergence_theorem_signed_volume".into()),
+                backend: Some("splendor-qa".into()),
+                backend_version: Some("0.1.0".into()),
+                confidence: None,
+                limitations: vec!["Orientation is only evaluated for closed meshes.".into()],
+                repair_hints: vec![],
+            });
+        } else if signed_vol < -1e-9 {
             findings.push(QaFinding {
                 finding_id: next_fid(),
                 scene_version: scene.version_id.clone(),
@@ -434,7 +460,11 @@ pub fn run_qa_suite(
     // 2. Inter-part volumetric overlap check
     if policy.check_inter_part_overlap && world_meshes.len() >= 2 {
         let mut any_overlap = false;
+        let mut any_inconclusive = false;
         let vol_scale = length_to_mm.powi(3);
+        // Convert each mesh at most once, and only when its bounds meet another part's.
+        let bodies: Vec<OnceCell<SolidBody>> =
+            world_meshes.iter().map(|_| OnceCell::new()).collect();
         for i in 0..world_meshes.len() {
             for j in (i + 1)..world_meshes.len() {
                 let (id_a, mesh_a) = &world_meshes[i];
@@ -444,9 +474,42 @@ pub fn run_qa_suite(
                         continue;
                     }
                 }
-                let clr = compute_clearance(id_a, mesh_a, id_b, mesh_b, scene.units.length);
-                let overlap_mm3 = clr.overlap_volume * vol_scale;
-                if clr.is_intersecting && overlap_mm3 > policy.overlap_tolerance_mm3 {
+                let volume = if closed[i] && closed[j] {
+                    bodies[i]
+                        .get_or_init(|| SolidBody::new(mesh_a))
+                        .overlap_volume(bodies[j].get_or_init(|| SolidBody::new(mesh_b)))
+                } else {
+                    None
+                };
+                let Some(volume) = volume else {
+                    any_inconclusive = true;
+                    findings.push(QaFinding {
+                        finding_id: next_fid(),
+                        scene_version: scene.version_id.clone(),
+                        check_id: "spatial.unexpected_overlap".to_string(),
+                        status: QaStatus::INCONCLUSIVE,
+                        severity: QaSeverity::Medium,
+                        message: format!(
+                            "Bounds of '{id_a}' and '{id_b}' overlap, but volumetric overlap needs two closed solids."
+                        ),
+                        entity_ids: vec![id_a.clone(), id_b.clone()],
+                        location: None,
+                        measured_value: None,
+                        expected_value: Some(serde_json::json!(0.0)),
+                        tolerance: Some(serde_json::json!(policy.overlap_tolerance_mm3)),
+                        method: Some("aabb_overlap_only".into()),
+                        backend: Some("splendor-qa".into()),
+                        backend_version: Some("0.1.0".into()),
+                        confidence: None,
+                        limitations: vec!["At least one mesh is open or not a valid solid.".into()],
+                        repair_hints: vec![
+                            "Give sheets a thickness or close the mesh, then re-run QA.".into(),
+                        ],
+                    });
+                    continue;
+                };
+                let overlap_mm3 = volume * vol_scale;
+                if volume > 1e-6 && overlap_mm3 > policy.overlap_tolerance_mm3 {
                     any_overlap = true;
                     findings.push(QaFinding {
                         finding_id: next_fid(),
@@ -462,7 +525,7 @@ pub fn run_qa_suite(
                         measured_value: Some(serde_json::json!({ "overlap_volume_mm3": overlap_mm3 })),
                         expected_value: Some(serde_json::json!(0.0)),
                         tolerance: Some(serde_json::json!(policy.overlap_tolerance_mm3)),
-                        method: Some(clr.method),
+                        method: Some("manifold_exact_bvh_boolean".into()),
                         backend: Some("splendor-qa".into()),
                         backend_version: Some("0.1.0".into()),
                         confidence: Some(1.0),
@@ -474,7 +537,7 @@ pub fn run_qa_suite(
                 }
             }
         }
-        if !any_overlap {
+        if !any_overlap && !any_inconclusive {
             findings.push(QaFinding {
                 finding_id: next_fid(),
                 scene_version: scene.version_id.clone(),

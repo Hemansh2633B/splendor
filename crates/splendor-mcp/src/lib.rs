@@ -1,4 +1,5 @@
 //! Native MCP over stdio; no diagnostic output is written to stdout.
+use rmcp::transport::async_rw::AsyncRwTransport;
 use rmcp::{model::*, service::RequestContext, ErrorData, RoleServer, ServerHandler, ServiceExt};
 use splendor_operations::Engine;
 use std::sync::Arc;
@@ -17,6 +18,7 @@ pub const TOOLS: &[&str] = &[
     "scene.snapshot",
     "scene.diff",
     "geometry.primitive.create",
+    "geometry.loft",
     "geometry.brep.feature.rebuild",
     "geometry.brep.primitive.create",
     "geometry.brep.extrude",
@@ -84,10 +86,16 @@ impl ServerHandler for McpServer {
 pub async fn serve_stdio(
     engine: Arc<Engine>,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    McpServer(engine)
-        .serve(rmcp::transport::stdio())
+    // The engine refuses requests over `max_request_bytes`. Cap what the transport buffers for
+    // one line too, with room for the JSON-RPC wrapper, spacing and string escapes.
+    let max_line = 4 * engine.limits.max_request_bytes + 64 * 1024;
+    let (stdin, stdout) = rmcp::transport::stdio();
+    McpServer(engine.clone())
+        .serve(AsyncRwTransport::new(stdin, stdout).with_max_line_length(max_line))
         .await?
         .waiting()
         .await?;
+    // Finish jobs the client submitted before the process exits.
+    engine.jobs.wait_idle().await;
     Ok(())
 }

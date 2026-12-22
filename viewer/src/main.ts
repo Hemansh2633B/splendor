@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { annotationPoint, measure, metersPerUnit, orthographicExtents, type Point } from './review-math';
 
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
@@ -8,21 +9,28 @@ const viewport = $('#viewport');
 const renderer = new T.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
+renderer.toneMapping = T.NeutralToneMapping;
 viewport.append(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color('#101b2b');
+// Metals and glass need surroundings to reflect. The studio room is Y-up, this scene Z-up.
+scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentRotation.set(Math.PI / 2, 0, 0);
+scene.environmentIntensity = .75;
 const perspective = new T.PerspectiveCamera(40, 1, .01, 100000);
 const orthographic = new T.OrthographicCamera(-1, 1, 1, -1, .01, 100000);
 let camera: T.PerspectiveCamera | T.OrthographicCamera = perspective;
 for (const c of [perspective, orthographic]) c.up.set(0, 0, 1);
 let controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-scene.add(new T.HemisphereLight(0xffffff, 0x384451, 2));
-const sun = new T.DirectionalLight(0xffffff, 3);
+const sky = new T.HemisphereLight(0xffffff, 0x384451, .6);
+sky.position.set(0, 0, 1);
+const sun = new T.DirectionalLight(0xffffff, 1.6);
 sun.position.set(100, -100, 200);
-scene.add(sun);
-const grid = new T.GridHelper(300, 30, 0x3b5266, 0x233448);
+scene.add(sky, sun);
+const grid = new T.GridHelper(1, 30, 0x3b5266, 0x233448);
 grid.rotation.x = Math.PI / 2;
+grid.scale.setScalar(300);
 scene.add(grid, new T.AxesHelper(25));
 const pins = new T.Group(), measurements = new T.Group();
 scene.add(pins, measurements);
@@ -131,6 +139,10 @@ async function load(asset: string) {
   // Undo glTF meters/+Y basis into this document's declared length unit/+Z.
   model.rotation.x = Math.PI / 2; model.scale.setScalar(1 / units);
   scene.add(model); model.updateMatrixWorld(true); box.setFromObject(model); frame();
+  // A floor under the model, whatever its units and size.
+  const size = box.getSize(new T.Vector3());
+  grid.scale.setScalar(1.6 * Math.max(size.x, size.y, 1));
+  grid.position.copy(box.getCenter(new T.Vector3())).setZ(box.min.z);
   clipping.constant = 1e9; ($('#clip') as HTMLInputElement).value = '100';
   $('#version').textContent = manifest.scene_version; $('#tree').replaceChildren();
   for (const part of manifest.parts) {

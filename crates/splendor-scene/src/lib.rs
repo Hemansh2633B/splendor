@@ -113,6 +113,7 @@ pub enum ConstraintKind {
 
 /// Physically based material definition (`docs/SCENE_FORMAT.md` §7).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct MaterialDef {
     pub id: String,
     pub name: String,
@@ -316,11 +317,11 @@ impl SceneDocument {
             chain.push(ent.local_transform);
             cur = ent.parent_id.as_deref();
         }
-        let mut world = Transform3D::identity();
-        for tf in chain.into_iter().rev() {
-            world = world.compose(&tf);
-        }
-        Ok(world)
+        // Start from the root's own transform: composing with identity would round-trip it
+        // through a matrix and perturb exact values such as unit scale.
+        let mut chain = chain.into_iter().rev();
+        let root = chain.next().unwrap_or_default();
+        Ok(chain.fold(root, |world, tf| world.compose(&tf)))
     }
 
     /// Compute world-space bounding box of an entity (including its child subassembly bounds if it has no direct geometry).
@@ -529,6 +530,8 @@ pub struct EntityDelta {
     pub geometry_changed: bool,
     pub materials_changed: bool,
     pub tags_changed: bool,
+    #[serde(default)]
+    pub visibility_changed: bool,
     pub translation_delta: [f64; 3],
     #[serde(skip_serializing_if = "Option::is_none")]
     pub old_dimensions: Option<[f64; 3]>,
@@ -561,8 +564,14 @@ pub fn diff_scenes(from: &SceneDocument, to: &SceneDocument) -> SceneDiff {
             let geometry_changed = from_hash != to_hash;
             let materials_changed = from_ent.material_refs != to_ent.material_refs;
             let tags_changed = from_ent.tags != to_ent.tags || from_ent.name != to_ent.name;
+            let visibility_changed = from_ent.visible != to_ent.visible;
 
-            if transform_changed || geometry_changed || materials_changed || tags_changed {
+            if transform_changed
+                || geometry_changed
+                || materials_changed
+                || tags_changed
+                || visibility_changed
+            {
                 let translation_delta = [
                     to_ent.local_transform.translation[0] - from_ent.local_transform.translation[0],
                     to_ent.local_transform.translation[1] - from_ent.local_transform.translation[1],
@@ -575,6 +584,7 @@ pub fn diff_scenes(from: &SceneDocument, to: &SceneDocument) -> SceneDiff {
                     geometry_changed,
                     materials_changed,
                     tags_changed,
+                    visibility_changed,
                     translation_delta,
                     old_dimensions: from_ent.local_bounds.map(|b| b.dimensions()),
                     new_dimensions: to_ent.local_bounds.map(|b| b.dimensions()),
@@ -714,6 +724,28 @@ pub fn three_way_merge(
         }
     }
 
+    let target_materials: BTreeSet<&String> = diff_target
+        .added_materials
+        .iter()
+        .chain(&diff_target.modified_materials)
+        .collect();
+    for mid in diff_source
+        .added_materials
+        .iter()
+        .chain(&diff_source.modified_materials)
+    {
+        if target_materials.contains(mid) && target.materials.get(mid) != source.materials.get(mid)
+        {
+            conflicts.push(MergeConflict {
+                entity_id: mid.clone(),
+                domain: "concurrent_material_definition".to_string(),
+                target_branch_version: target.version_id.clone(),
+                source_branch_version: source.version_id.clone(),
+                description: format!("Both branches defined material '{mid}' differently."),
+            });
+        }
+    }
+
     if !conflicts.is_empty() {
         return MergeOutcome {
             merged_document: None,
@@ -727,7 +759,11 @@ pub fn three_way_merge(
     merged.parent_version_ids = vec![target.version_id.clone(), source.version_id.clone()];
     merged.created_at = Utc::now();
 
-    for mid in &diff_source.added_materials {
+    for mid in diff_source
+        .added_materials
+        .iter()
+        .chain(&diff_source.modified_materials)
+    {
         if let Some(m) = source.materials.get(mid) {
             merged.materials.insert(mid.clone(), m.clone());
         }
@@ -758,6 +794,9 @@ pub fn three_way_merge(
                 if s_mod.tags_changed {
                     m_ent.tags = s_ent.tags.clone();
                     m_ent.name = s_ent.name.clone();
+                }
+                if s_mod.visibility_changed {
+                    m_ent.visible = s_ent.visible;
                 }
             }
         }
@@ -910,5 +949,62 @@ mod tests {
             three_way_merge(&base, &branch_1, &branch_conflict, "scene_v00006".into());
         assert_eq!(conflict_res.conflicts.len(), 1);
         assert_eq!(conflict_res.conflicts[0].entity_id, "part_a");
+    }
+
+    #[test]
+    fn merge_keeps_visibility_and_material_edits_and_flags_clashing_materials() {
+        let mut base = SceneDocument::new_empty(
+            "scene_01",
+            "Test",
+            UnitSystem::default(),
+            CoordinateConvention::default(),
+        );
+        base.materials.insert(
+            "paint".into(),
+            MaterialDef::preset("steel", Some("paint".into())),
+        );
+        base.entities.insert(
+            "part".into(),
+            SceneEntity {
+                id: "part".into(),
+                name: "Part".into(),
+                kind: EntityKind::Part,
+                parent_id: None,
+                child_ids: vec![],
+                tags: vec![],
+                local_transform: Transform3D::identity(),
+                local_bounds: None,
+                geometry_refs: vec![],
+                material_refs: vec!["paint".into()],
+                feature_history: vec![],
+                connectors: vec![],
+                provenance_refs: vec![],
+                validation_state: EntityValidationState::NotRun,
+                visible: true,
+                metadata: BTreeMap::new(),
+            },
+        );
+
+        let mut source = base.clone();
+        source.version_id = "scene_v00002".into();
+        source.entities.get_mut("part").unwrap().visible = false;
+        source.materials.get_mut("paint").unwrap().roughness = 0.9;
+
+        let merged = three_way_merge(&base, &base, &source, "scene_v00003".into())
+            .merged_document
+            .unwrap();
+        assert!(!merged.entities["part"].visible);
+        assert_eq!(merged.materials["paint"].roughness, 0.9);
+        assert!(diff_scenes(&base, &source).modified_entities[0].visibility_changed);
+
+        let mut target = base.clone();
+        target.version_id = "scene_v00004".into();
+        target.materials.get_mut("paint").unwrap().roughness = 0.1;
+        let outcome = three_way_merge(&base, &target, &source, "scene_v00005".into());
+        assert!(outcome.merged_document.is_none());
+        assert_eq!(
+            outcome.conflicts[0].domain,
+            "concurrent_material_definition"
+        );
     }
 }

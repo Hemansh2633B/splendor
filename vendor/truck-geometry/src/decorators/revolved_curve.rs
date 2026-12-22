@@ -501,8 +501,7 @@ where C: ParametricCurve3D + ParameterDivision1D<Point = Point3>
             .fold(0.0, |max2, pt| {
                 let h = self.revolution.proj_point(pt).y;
                 f64::max(max2, h)
-            })
-            .sqrt();
+            });
         let acos = f64::acos(1.0 - tol / max);
         let div: usize = 1 + ((vrange.1 - vrange.0) / acos).floor() as usize;
         let circle_division = (0..=div)

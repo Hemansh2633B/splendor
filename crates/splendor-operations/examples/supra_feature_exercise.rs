@@ -261,7 +261,7 @@ async fn main() {
     x.run("jobs.get", json!({"job_id":job_id}), false);
     x.run("jobs.cancel", json!({"job_id":job_id}), false);
     let bundle = &model["bundle"];
-    x.run("viewer.annotation.create",json!({"annotation":{"annotation_id":"supra-review-001","asset_id":bundle["asset_id"],"scene_version":bundle["scene_version"],"created_at":"2026-12-09T00:00:00Z","position":{"value":[-1720,0,1150],"unit":"mm","frame":"world"},"entity_id":"high_rear_wing","text":"Stylized wing: inspect supports; no load certification.","status":"open"}}),false);
+    x.run("viewer.annotation.create",json!({"annotation":{"annotation_id":"supra-review-001","asset_id":bundle["asset_id"],"scene_version":bundle["scene_version"],"created_at":"2026-12-09T00:00:00Z","position":{"value":[-1935,0,1208],"unit":"mm","frame":"world"},"entity_id":"high_rear_wing","text":"Stylized wing: inspect supports; no load certification.","status":"open"}}),false);
     x.run(
         "viewer.annotation.list",
         json!({"asset_id":bundle["asset_id"]}),
